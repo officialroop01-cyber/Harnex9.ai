@@ -1,0 +1,6 @@
+{
+  "name": "NOVYX AI",
+  "description": "Intelligence Without Limits. A multi-agent AI assistant platform with persistent conversations, workspace memory, web citations, and multimodal analysis.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
