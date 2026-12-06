@@ -36,19 +36,19 @@ function CodeBlock({
   };
 
   return (
-    <div className="my-4 rounded-2xl border border-stone-300/80 dark:border-white/12 glass-panel overflow-hidden max-w-full">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-stone-300/70 dark:border-white/10 glass-surface">
-        <span className="text-xs font-mono text-[#575D69] dark:text-[#9CA3AF] lowercase">
+    <div className="my-4 rounded-2xl border border-slate-200 dark:border-white/12 bg-slate-50 dark:bg-[#000000] overflow-hidden max-w-full shadow-[0_12px_30px_-18px_rgba(34,211,238,0.22)]">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-white/[0.08] bg-white/70 dark:bg-[#07090F]">
+        <span className="text-xs font-mono text-blue-600 dark:text-cyan-400 lowercase">
           {language || 'code'}
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg text-xs font-medium text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 min-h-[32px] px-2.5 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-cyan-500 dark:hover:text-cyan-300 transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
+              <Check className="w-3.5 h-3.5 text-cyan-400" />
               <span>Copied</span>
             </>
           ) : (
@@ -66,7 +66,7 @@ function CodeBlock({
             dangerouslySetInnerHTML={{ __html: highlightedHtml }}
           />
         ) : (
-          <code className="text-[#121417] dark:text-[#F3F2EE]">{code}</code>
+          <code className="text-[#0F172A] dark:text-[#F4F7FB]">{code}</code>
         )}
       </pre>
     </div>
@@ -75,7 +75,7 @@ function CodeBlock({
 
 export function MarkdownRenderer({ content }: { content: string }) {
   return (
-    <div className="novyx-prose text-[#121417] dark:text-[#F3F2EE] break-words">
+    <div className="novyx-prose text-[#0F172A] dark:text-[#F4F7FB] break-words">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -89,7 +89,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
                 href={safeHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#8C6D32] dark:text-[#D4B679] underline underline-offset-2 hover:opacity-80"
+                className="text-blue-600 dark:text-cyan-400 underline underline-offset-2 hover:opacity-80"
               >
                 {children}
               </a>
@@ -111,7 +111,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
             return (
               <code
                 {...props}
-                className="px-1.5 py-0.5 rounded-md bg-[#B5924C]/10 dark:bg-[#D4B679]/12 border border-[#B5924C]/25 dark:border-[#D4B679]/20 text-[#7A5D28] dark:text-[#E5D2A7] font-mono text-[0.85em]"
+                className="px-1.5 py-0.5 rounded-md bg-blue-500/10 dark:bg-cyan-500/12 border border-blue-500/20 dark:border-cyan-400/25 text-blue-700 dark:text-cyan-300 font-mono text-[0.85em]"
               >
                 {children}
               </code>
@@ -122,7 +122,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
           },
           table({ children }) {
             return (
-              <div className="my-4 overflow-x-auto rounded-2xl border border-stone-300/80 dark:border-white/12 glass-surface max-w-full">
+              <div className="my-4 overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/12 pure-black-surface max-w-full">
                 <table className="w-full">{children}</table>
               </div>
             );

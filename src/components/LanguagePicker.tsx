@@ -49,13 +49,13 @@ export function LanguagePicker({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4 bg-black/65 backdrop-blur-md">
-      <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-stone-300/80 dark:border-white/12 glass-panel overflow-hidden max-h-[85dvh] flex flex-col pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-md">
+      <div className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-white/12 glass-panel overflow-hidden max-h-[85dvh] flex flex-col pb-[env(safe-area-inset-bottom)]">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 border-b border-stone-300/70 dark:border-white/10 glass-surface shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 border-b border-slate-200 dark:border-white/10 pure-black-surface shrink-0">
           <div className="flex items-center gap-2.5">
-            <Languages className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679]" />
-            <h2 className="font-display text-base font-semibold text-[#121417] dark:text-[#F3F2EE]">
+            <Languages className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
+            <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-[#F4F7FB]">
               Chat &amp; Speak Language
             </h2>
           </div>
@@ -63,23 +63,23 @@ export function LanguagePicker({
             type="button"
             onClick={onClose}
             aria-label="Close language picker"
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE] hover:bg-stone-200/60 dark:hover:bg-white/10 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Search + Featured */}
-        <div className="px-5 pt-4 pb-3 space-y-3 border-b border-stone-300/70 dark:border-white/10 shrink-0">
+        <div className="px-5 pt-4 pb-3 space-y-3 border-b border-slate-200 dark:border-white/10 shrink-0">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#575D69] dark:text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search Punjabi, Hindi, or any world language..."
               autoFocus
-              className="w-full min-h-[44px] pl-10 pr-4 rounded-2xl text-sm glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] placeholder:text-[#787F8C] dark:placeholder:text-[#717886] focus:outline-none focus:border-[#8C6D32] dark:focus:border-[#D4B679]"
+              className="w-full min-h-[44px] pl-10 pr-4 rounded-2xl text-sm pure-black-surface border border-slate-200 dark:border-white/12 text-[#0F172A] dark:text-[#F4F7FB] placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/70"
             />
           </div>
 
@@ -93,12 +93,12 @@ export function LanguagePicker({
                   onClick={() => handleChoose(lang.id)}
                   className={`min-h-[44px] px-3 py-2 rounded-2xl text-left border transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#B5924C]/12 border-[#B5924C]/55 text-[#7A5D28] dark:bg-[#D4B679]/14 dark:border-[#D4B679]/50 dark:text-[#F3F2EE] neon-active-card'
-                      : 'glass-surface border-stone-300/80 dark:border-white/10 hover:border-[#8C6D32]/45 dark:hover:border-[#D4B679]/40 text-[#121417] dark:text-[#F3F2EE]'
+                      ? 'bg-cyan-500/12 border-cyan-400/55 text-[#0F172A] dark:text-white neon-active-card'
+                      : 'pure-black-surface border-slate-200 dark:border-white/10 hover:border-cyan-400/40 text-[#0F172A] dark:text-[#F4F7FB]'
                   }`}
                 >
                   <div className="text-xs font-semibold truncate">{lang.name}</div>
-                  <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF] truncate">
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     {lang.nativeName}
                   </div>
                 </button>
@@ -113,7 +113,7 @@ export function LanguagePicker({
             <button
               type="button"
               onClick={() => handleChoose(trimmedQuery.slice(0, 64))}
-              className="w-full flex items-center justify-between px-3.5 min-h-[44px] rounded-2xl text-sm bg-[#B5924C]/12 dark:bg-[#D4B679]/14 border border-[#B5924C]/40 dark:border-[#D4B679]/35 text-[#7A5D28] dark:text-[#D4B679] transition-colors cursor-pointer"
+              className="w-full flex items-center justify-between px-3.5 min-h-[44px] rounded-2xl text-sm bg-cyan-500/12 border border-cyan-400/40 text-blue-700 dark:text-cyan-300 transition-colors cursor-pointer"
             >
               <span>
                 Use custom language: <strong>{trimmedQuery}</strong>
@@ -131,23 +131,23 @@ export function LanguagePicker({
                 onClick={() => handleChoose(lang.id)}
                 className={`w-full flex items-center justify-between gap-3 px-3.5 min-h-[44px] rounded-2xl text-sm transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#B5924C]/12 text-[#7A5D28] dark:bg-[#D4B679]/14 dark:text-[#F3F2EE] border border-[#B5924C]/45 dark:border-[#D4B679]/35'
-                    : 'text-[#121417] dark:text-[#F3F2EE] hover:bg-stone-200/50 dark:hover:bg-white/[0.06] border border-transparent'
+                    ? 'bg-cyan-500/12 text-[#0F172A] dark:text-white border border-cyan-400/45'
+                    : 'text-[#0F172A] dark:text-[#F4F7FB] hover:bg-slate-100 dark:hover:bg-white/[0.06] border border-transparent'
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="font-medium truncate">{lang.name}</span>
-                  <span className="text-xs text-[#575D69] dark:text-[#9CA3AF] truncate">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
                     {lang.nativeName}
                   </span>
                 </div>
-                {active && <Check className="w-4 h-4 shrink-0 text-[#8C6D32] dark:text-[#D4B679]" />}
+                {active && <Check className="w-4 h-4 shrink-0 text-blue-600 dark:text-cyan-400" />}
               </button>
             );
           })}
 
           {filtered.length === 0 && !trimmedQuery && (
-            <p className="text-xs text-center text-[#575D69] dark:text-[#9CA3AF] py-6">
+            <p className="text-xs text-center text-slate-500 dark:text-slate-400 py-6">
               Type any language name above to use it.
             </p>
           )}

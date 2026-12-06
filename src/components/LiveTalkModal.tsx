@@ -523,25 +523,25 @@ export function LiveTalkModal({
   return (
     <div
       data-neon-mood={talkStyle}
-      className="fixed inset-0 z-40 flex flex-col h-[100dvh] bg-[#F5F4F0] dark:bg-[#0A0B0E] adaptive-ambient-bg text-[#121417] dark:text-[#F3F2EE] overflow-hidden"
+      className="fixed inset-0 z-40 flex flex-col h-[100dvh] bg-[#F4F6FB] dark:bg-[#050505] adaptive-ambient-bg text-[#0F172A] dark:text-[#F4F7FB] overflow-hidden"
     >
       {/* Clean Single-Row Top Bar */}
-      <header className="flex items-center justify-between gap-3 px-4 sm:px-6 h-16 shrink-0 border-b border-stone-300/70 dark:border-white/10 glass-surface">
+      <header className="flex items-center justify-between gap-3 px-4 sm:px-6 h-16 shrink-0 border-b border-slate-200 dark:border-white/[0.08] glass-surface">
         <div className="flex items-center gap-2.5 min-w-0">
           <span
             aria-hidden="true"
             className={`w-2 h-2 rounded-full shrink-0 ${
               status === 'ready'
-                ? 'bg-emerald-500 animate-pulse'
+                ? 'bg-emerald-400 animate-pulse shadow-[0_0_8px_#34D399]'
                 : status === 'error'
                   ? 'bg-rose-500'
-                  : 'bg-[#B5924C] animate-pulse'
+                  : 'bg-cyan-400 animate-pulse'
             }`}
           />
-          <span className="text-sm sm:text-base font-semibold tracking-tight whitespace-nowrap">
-            Harnex9 AI Live
+          <span className="font-display text-sm sm:text-base font-semibold tracking-tight whitespace-nowrap">
+            HARNEX 9 AI Live
           </span>
-          <span className="text-xs text-[#575D69] dark:text-[#9CA3AF] truncate">
+          <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
             · {companionDisplayName} · {speakerFirstName} · {statusWord}
           </span>
         </div>
@@ -550,7 +550,7 @@ export function LiveTalkModal({
           <button
             type="button"
             onClick={() => setSettingsDrawerOpen(true)}
-            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 sm:px-4 rounded-xl glass-panel border border-[#B5924C]/40 dark:border-[#D4B679]/30 text-[#7A5D28] dark:text-[#D4B679] hover:border-[#8C6D32]/65 dark:hover:border-[#D4B679]/60 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 min-h-[44px] px-3.5 sm:px-4 rounded-xl pure-black-surface border border-cyan-400/35 text-blue-600 dark:text-cyan-300 hover:border-cyan-400/70 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
           >
             <SlidersHorizontal className="w-4 h-4 shrink-0" />
             <span>Characters &amp; Settings</span>
@@ -560,7 +560,7 @@ export function LiveTalkModal({
             type="button"
             onClick={handleEndCall}
             aria-label="Close live voice"
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -582,7 +582,7 @@ export function LiveTalkModal({
 
           {/* Live Status Subtitle */}
           <div className="mt-1.5 text-center space-y-1">
-            <p className="text-lg sm:text-xl font-semibold text-[#121417] dark:text-[#F3F2EE]">
+            <p className="font-display text-lg sm:text-xl font-semibold text-[#0F172A] dark:text-[#F4F7FB]">
               {status === 'connecting'
                 ? `Connecting ${companionDisplayName}...`
                 : status === 'error'
@@ -593,7 +593,7 @@ export function LiveTalkModal({
                       ? 'Microphone muted'
                       : `${companionDisplayName} is listening`}
             </p>
-            <p className="text-xs sm:text-sm text-[#575D69] dark:text-[#9CA3AF]">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               {status === 'ready'
                 ? `${activeSection.emoji} ${activeSection.shortLabel} · ${langDisplay.name} · Talking with ${speakerName}`
                 : errorMsg || `Talking with ${speakerName} · ${voiceMeta.tone}`}
@@ -604,7 +604,7 @@ export function LiveTalkModal({
             <button
               type="button"
               onClick={() => setSettingsDrawerOpen(true)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl glass-panel border border-stone-300/80 dark:border-white/12 hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 text-xs font-semibold text-[#121417] dark:text-[#F3F2EE] transition-all cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl pure-black-surface border border-slate-200 dark:border-white/12 hover:border-cyan-400/50 text-xs font-semibold text-[#0F172A] dark:text-[#F4F7FB] transition-all cursor-pointer whitespace-nowrap"
             >
               <span>{activeCharacter ? activeCharacter.emoji : '🤖'}</span>
               <span>Change Character / Talk Section</span>
@@ -625,33 +625,33 @@ export function LiveTalkModal({
 
         {/* Live Rolling Captions */}
         {showCaptions && (transcripts.length > 0 || liveUserLine || liveAiLine) && (
-          <div className="w-full max-w-[680px] max-h-[22dvh] overflow-y-auto rounded-2xl glass-panel border border-stone-300/80 dark:border-white/12 px-4 py-3 space-y-2 text-sm">
+          <div className="w-full max-w-[680px] max-h-[22dvh] overflow-y-auto rounded-2xl glass-panel border border-slate-200 dark:border-white/12 px-4 py-3 space-y-2 text-sm">
             {transcripts.slice(-6).map((entry) => (
               <div
                 key={entry.id}
                 className={
                   entry.role === 'user'
-                    ? 'text-[#575D69] dark:text-[#9CA3AF]'
-                    : 'text-[#121417] dark:text-[#F3F2EE] font-medium'
+                    ? 'text-slate-500 dark:text-slate-400'
+                    : 'text-[#0F172A] dark:text-[#F4F7FB] font-medium'
                 }
               >
-                <span className="text-xs font-semibold mr-2 text-[#8C6D32] dark:text-[#D4B679]">
+                <span className="text-xs font-semibold mr-2 text-blue-600 dark:text-cyan-400">
                   {entry.role === 'user' ? speakerName : companionDisplayName}:
                 </span>
                 <span>{entry.text}</span>
               </div>
             ))}
             {liveUserLine && (
-              <div className="text-[#575D69] dark:text-[#9CA3AF]">
-                <span className="text-xs font-semibold mr-2 text-[#8C6D32] dark:text-[#D4B679]">
+              <div className="text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-semibold mr-2 text-blue-600 dark:text-cyan-400">
                   {speakerName}:
                 </span>
                 <span>{liveUserLine}</span>
               </div>
             )}
             {liveAiLine && (
-              <div className="text-[#121417] dark:text-[#F3F2EE] font-medium">
-                <span className="text-xs font-semibold mr-2 text-[#8C6D32] dark:text-[#D4B679]">
+              <div className="text-[#0F172A] dark:text-[#F4F7FB] font-medium">
+                <span className="text-xs font-semibold mr-2 text-blue-600 dark:text-cyan-400">
                   {companionDisplayName}:
                 </span>
                 <span>{liveAiLine}</span>
@@ -672,8 +672,8 @@ export function LiveTalkModal({
             aria-label={showCaptions ? 'Hide live captions' : 'Show live captions'}
             className={`inline-flex items-center justify-center w-13 h-13 rounded-2xl border transition-all cursor-pointer ${
               showCaptions
-                ? 'bg-[#B5924C]/12 border-[#B5924C]/45 text-[#7A5D28] dark:bg-[#D4B679]/14 dark:border-[#D4B679]/40 dark:text-[#D4B679] neon-active-card'
-                : 'glass-panel border-stone-300/80 dark:border-white/12 text-[#575D69] dark:text-[#9CA3AF] hover:border-[#8C6D32]/45 dark:hover:border-[#D4B679]/40'
+                ? 'bg-cyan-500/15 border-cyan-400/50 text-blue-600 dark:text-cyan-300 neon-active-card'
+                : 'pure-black-surface border-slate-200 dark:border-white/12 text-slate-500 dark:text-slate-400 hover:border-cyan-400/40'
             }`}
           >
             <Captions className="w-5 h-5" />
@@ -692,7 +692,7 @@ export function LiveTalkModal({
             className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl border transition-all cursor-pointer ${
               isMuted
                 ? 'gloss-button border-transparent text-white'
-                : 'glass-panel border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45'
+                : 'pure-black-surface border-slate-200 dark:border-white/15 text-[#0F172A] dark:text-[#F4F7FB] hover:border-cyan-400/50'
             }`}
           >
             {isMuted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
@@ -704,7 +704,7 @@ export function LiveTalkModal({
               onClick={stopAllPlayback}
               title="Stop speaking"
               aria-label="Stop speaking"
-              className="inline-flex items-center justify-center w-13 h-13 rounded-2xl glass-panel border border-stone-300/80 dark:border-white/12 text-[#8C6D32] dark:text-[#D4B679] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center w-13 h-13 rounded-2xl pure-black-surface border border-slate-200 dark:border-white/12 text-blue-600 dark:text-cyan-400 hover:border-cyan-400/50 transition-all cursor-pointer"
             >
               <Volume2 className="w-5 h-5" />
             </button>
@@ -715,7 +715,7 @@ export function LiveTalkModal({
             onClick={handleEndCall}
             title="End live conversation"
             aria-label="End live conversation"
-            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-600 to-rose-700 hover:brightness-110 text-white shadow-[0_8px_24px_-6px_rgba(225,29,72,0.4)] transition-all cursor-pointer"
+            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-600 to-rose-700 hover:brightness-110 text-white shadow-[0_8px_24px_-6px_rgba(225,29,72,0.45)] transition-all cursor-pointer"
           >
             <PhoneOff className="w-6 h-6" />
           </button>
@@ -724,14 +724,14 @@ export function LiveTalkModal({
 
       {/* All-in-One Talk & Character Settings Overlay Sheet */}
       {settingsDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/65 backdrop-blur-md">
-          <div className="w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border border-stone-300/80 dark:border-white/12 glass-panel overflow-hidden max-h-[88dvh] flex flex-col pb-[env(safe-area-inset-bottom)]">
-            <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-stone-300/70 dark:border-white/10 glass-surface shrink-0">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/75 backdrop-blur-md">
+          <div className="w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-white/12 glass-panel overflow-hidden max-h-[88dvh] flex flex-col pb-[env(safe-area-inset-bottom)]">
+            <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-200 dark:border-white/10 pure-black-surface shrink-0">
               <div>
-                <h3 className="text-base font-semibold text-[#121417] dark:text-[#F3F2EE]">
+                <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F4F7FB]">
                   All Characters &amp; Talk Settings
                 </h3>
-                <p className="text-xs text-[#575D69] dark:text-[#9CA3AF]">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Switch family member, avatar voice, talk section, or language anytime
                 </p>
               </div>

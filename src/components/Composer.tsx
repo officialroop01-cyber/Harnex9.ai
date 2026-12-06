@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import type { AttachmentPayload, ChatMode, TalkStyle } from '../types/novyx';
 import { getLanguageDisplay } from '../lib/languages';
-import { TALK_SECTIONS } from '../lib/talkSections';
 import { parseFileToAttachment } from '../lib/imageTools';
 import { CameraModal } from './CameraModal';
 
@@ -46,8 +45,6 @@ interface ComposerProps {
 export function Composer({
   mode,
   onChangeMode,
-  talkStyle,
-  onChangeTalkStyle,
   webSearch,
   onToggleWebSearch,
   language,
@@ -243,7 +240,7 @@ export function Composer({
   };
 
   return (
-    <div className="w-full max-w-[860px] mx-auto px-3 sm:px-4 pt-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shrink-0">
+    <div className="w-full max-w-[840px] mx-auto px-3 sm:px-4 pt-1.5 pb-[max(0.85rem,env(safe-area-inset-bottom))] shrink-0 relative z-20">
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -255,10 +252,10 @@ export function Composer({
           setIsDragging(false);
           void handleFilesSelected(e.dataTransfer.files);
         }}
-        className={`rounded-3xl transition-all glass-panel border ${
+        className={`rounded-3xl transition-all duration-300 glass-panel border glow-input-frame ${
           isDragging
-            ? 'border-[#8C6D32] dark:border-[#D4B679] ring-2 ring-[#B5924C]/25 dark:ring-[#D4B679]/25 neon-active-card'
-            : 'border-stone-300/80 dark:border-white/12 focus-within:border-[#8C6D32]/65 dark:focus-within:border-[#D4B679]/60 focus-within:neon-active-card'
+            ? 'border-cyan-400 ring-2 ring-cyan-400/30 neon-active-card'
+            : 'border-slate-200 dark:border-white/12'
         }`}
       >
         {/* Attached Photo & File Previews */}
@@ -268,7 +265,7 @@ export function Composer({
               att.previewUrl ? (
                 <div
                   key={att.id}
-                  className="relative group w-16 h-16 rounded-2xl overflow-hidden border border-stone-300/75 dark:border-white/12 glass-surface shrink-0"
+                  className="relative group w-16 h-16 rounded-2xl overflow-hidden border border-slate-200 dark:border-white/12 pure-black-surface shrink-0"
                 >
                   <img
                     src={att.previewUrl}
@@ -281,7 +278,7 @@ export function Composer({
                       setAttachments((prev) => prev.filter((item) => item.id !== att.id))
                     }
                     aria-label={`Remove ${att.name}`}
-                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/80 text-white flex items-center justify-center hover:bg-black cursor-pointer"
+                    className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/85 text-white flex items-center justify-center hover:bg-black cursor-pointer"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -289,9 +286,9 @@ export function Composer({
               ) : (
                 <div
                   key={att.id}
-                  className="inline-flex items-center gap-2 rounded-xl border border-stone-300/75 dark:border-white/12 glass-surface px-2.5 py-1.5 text-xs text-[#121417] dark:text-[#F3F2EE]"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-white/12 pure-black-surface px-2.5 py-1.5 text-xs text-[#0F172A] dark:text-[#F4F7FB]"
                 >
-                  <FileText className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679] shrink-0" />
+                  <FileText className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400 shrink-0" />
                   <span className="truncate max-w-[140px]">{att.name}</span>
                   <button
                     type="button"
@@ -299,7 +296,7 @@ export function Composer({
                       setAttachments((prev) => prev.filter((item) => item.id !== att.id))
                     }
                     aria-label={`Remove ${att.name}`}
-                    className="text-[#575D69] hover:text-[#121417] dark:hover:text-[#F3F2EE] p-0.5 cursor-pointer"
+                    className="text-slate-400 hover:text-white p-0.5 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -310,7 +307,7 @@ export function Composer({
         )}
 
         {/* Textarea */}
-        <div className="px-4 sm:px-5 pt-3.5 pb-1">
+        <div className="px-4 sm:px-5 pt-4 pb-1.5">
           <textarea
             ref={textareaRef}
             value={text}
@@ -324,14 +321,14 @@ export function Composer({
             placeholder={
               isRecording
                 ? 'Listening... tap mic to finish'
-                : 'Ask Harnex9 AI anything, share a photo, or speak in any language...'
+                : 'Message HARNEX 9 AI, attach a photo or file, or speak...'
             }
-            className="w-full resize-none bg-transparent text-[15px] sm:text-base leading-relaxed text-[#121417] dark:text-[#F3F2EE] placeholder:text-[#787F8C] dark:placeholder:text-[#717886] focus:outline-none max-h-[180px]"
+            className="w-full resize-none bg-transparent text-[15px] sm:text-base leading-relaxed text-[#0F172A] dark:text-[#F4F7FB] placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none max-h-[180px]"
           />
         </div>
 
-        {/* Restrained Luxury Quick-Control Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-1.5 px-2.5 sm:px-3 pb-2.5 pt-1">
+        {/* Clean Futuristic Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-1.5 px-2.5 sm:px-3.5 pb-2.5 pt-1">
           <div className="flex flex-wrap items-center gap-1 min-w-0">
             <input
               ref={galleryInputRef}
@@ -356,41 +353,41 @@ export function Composer({
               className="hidden"
             />
 
-            {/* + Menu (Camera, Gallery, Files) */}
+            {/* + Attachment Menu */}
             <div ref={attachMenuRef} className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setAttachMenuOpen((prev) => !prev)}
-                title="Add photo, camera, or file"
-                aria-label="Add photo, camera, or file"
+                title="Add attachment, photo, or camera"
+                aria-label="Add attachment, photo, or camera"
                 aria-expanded={attachMenuOpen}
-                className={`inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[36px] sm:min-h-[36px] rounded-xl transition-colors cursor-pointer shrink-0 ${
+                className={`inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[38px] sm:min-h-[38px] rounded-xl transition-all cursor-pointer shrink-0 ${
                   attachMenuOpen
-                    ? 'bg-[#B5924C]/14 text-[#7A5D28] dark:bg-[#D4B679]/16 dark:text-[#D4B679]'
-                    : 'text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10'
+                    ? 'bg-cyan-500/15 text-blue-600 dark:text-cyan-400 border border-cyan-400/40'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-cyan-500 dark:hover:text-cyan-300 hover:bg-slate-100 dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <Plus
-                  className={`w-4 h-4 transition-transform ${attachMenuOpen ? 'rotate-45' : ''}`}
+                  className={`w-4 h-4 transition-transform duration-200 ${attachMenuOpen ? 'rotate-45' : ''}`}
                 />
               </button>
 
               {attachMenuOpen && (
-                <div className="absolute bottom-full left-0 mb-2 w-56 rounded-2xl glass-panel border border-stone-300/80 dark:border-white/12 p-1.5 z-30 space-y-0.5">
+                <div className="absolute bottom-full left-0 mb-2 w-56 rounded-2xl glass-panel border border-slate-200 dark:border-white/12 p-1.5 z-30 space-y-0.5">
                   <button
                     type="button"
                     onClick={() => {
                       setAttachMenuOpen(false);
                       setCameraModalOpen(true);
                     }}
-                    className="w-full flex items-center gap-3 px-3 min-h-[44px] rounded-xl text-left text-xs font-medium text-[#121417] dark:text-[#F3F2EE] hover:bg-stone-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3 min-h-[44px] rounded-xl text-left text-xs font-medium text-[#0F172A] dark:text-[#F4F7FB] hover:bg-slate-100 dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
                   >
-                    <span className="w-8 h-8 rounded-xl bg-[#B5924C]/14 dark:bg-[#D4B679]/16 text-[#8C6D32] dark:text-[#D4B679] flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-cyan-500/15 text-blue-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
                       <Camera className="w-4 h-4" />
                     </span>
                     <div>
                       <div className="font-semibold">Camera</div>
-                      <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF]">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
                         Take a photo &amp; ask
                       </div>
                     </div>
@@ -402,14 +399,14 @@ export function Composer({
                       setAttachMenuOpen(false);
                       galleryInputRef.current?.click();
                     }}
-                    className="w-full flex items-center gap-3 px-3 min-h-[44px] rounded-xl text-left text-xs font-medium text-[#121417] dark:text-[#F3F2EE] hover:bg-stone-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3 min-h-[44px] rounded-xl text-left text-xs font-medium text-[#0F172A] dark:text-[#F4F7FB] hover:bg-slate-100 dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
                   >
-                    <span className="w-8 h-8 rounded-xl bg-stone-900/6 dark:bg-white/10 text-[#575D69] dark:text-[#D4B679] flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                       <ImageIcon className="w-4 h-4" />
                     </span>
                     <div>
                       <div className="font-semibold">Photo Gallery</div>
-                      <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF]">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
                         Pick photos or screenshots
                       </div>
                     </div>
@@ -421,14 +418,14 @@ export function Composer({
                       setAttachMenuOpen(false);
                       fileInputRef.current?.click();
                     }}
-                    className="w-full flex items-center gap-3 px-3 min-h-[44px] rounded-xl text-left text-xs font-medium text-[#121417] dark:text-[#F3F2EE] hover:bg-stone-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3 min-h-[44px] rounded-xl text-left text-xs font-medium text-[#0F172A] dark:text-[#F4F7FB] hover:bg-slate-100 dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
                   >
-                    <span className="w-8 h-8 rounded-xl bg-stone-900/5 dark:bg-white/10 text-[#575D69] dark:text-[#9CA3AF] flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                       <Paperclip className="w-4 h-4" />
                     </span>
                     <div>
                       <div className="font-semibold">Files &amp; Docs</div>
-                      <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF]">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
                         PDF, code, CSV, text
                       </div>
                     </div>
@@ -437,25 +434,15 @@ export function Composer({
               )}
             </div>
 
-            {/* 1-tap Camera & Gallery shortcuts */}
+            {/* Direct Attachment Paperclip Shortcut */}
             <button
               type="button"
-              onClick={() => setCameraModalOpen(true)}
-              title="Open Camera"
-              aria-label="Open Camera"
-              className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[36px] sm:min-h-[36px] rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              onClick={() => fileInputRef.current?.click()}
+              title="Attach files or images"
+              aria-label="Attach files or images"
+              className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[38px] sm:min-h-[38px] rounded-xl text-slate-500 dark:text-slate-400 hover:text-cyan-500 dark:hover:text-cyan-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
             >
-              <Camera className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => galleryInputRef.current?.click()}
-              title="Choose from Photo Gallery"
-              aria-label="Choose from Photo Gallery"
-              className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[36px] sm:min-h-[36px] rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-            >
-              <ImageIcon className="w-4 h-4" />
+              <Paperclip className="w-4 h-4" />
             </button>
 
             {/* Web Search Toggle */}
@@ -464,10 +451,10 @@ export function Composer({
               onClick={onToggleWebSearch}
               title={webSearch ? 'Web Search enabled' : 'Enable live Web Search'}
               aria-pressed={webSearch}
-              className={`inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 webSearch
-                  ? 'bg-[#B5924C]/14 text-[#7A5D28] dark:bg-[#D4B679]/16 dark:text-[#D4B679] border border-[#B5924C]/40 dark:border-[#D4B679]/35'
-                  : 'text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10'
+                  ? 'bg-cyan-500/15 text-blue-700 dark:text-cyan-300 border border-cyan-400/40'
+                  : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06]'
               }`}
             >
               <Globe className="w-3.5 h-3.5 shrink-0" />
@@ -480,36 +467,14 @@ export function Composer({
               onClick={onOpenLanguagePicker}
               title={`Language: ${langDisplay.name}`}
               aria-label={`Select language (${langDisplay.name})`}
-              className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-xl text-xs font-semibold text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Languages className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679] shrink-0" />
+              <Languages className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400 shrink-0" />
               <span className="hidden md:inline max-w-[90px] truncate">{langDisplay.name}</span>
             </button>
 
-            {/* 3 Talk Sections Compact Switcher */}
-            <div className="hidden md:inline-flex items-center p-0.5 rounded-xl glass-surface border border-stone-300/80 dark:border-white/12 shrink-0">
-              {TALK_SECTIONS.map((sec) => {
-                const active = talkStyle === sec.id;
-                return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    onClick={() => onChangeTalkStyle(sec.id)}
-                    title={`${sec.number}. ${sec.label}`}
-                    className={`min-h-[30px] px-2 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'gloss-button text-white'
-                        : 'text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE]'
-                    }`}
-                  >
-                    {sec.emoji} {sec.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-
             {/* Fast / Auto / Deep Mode Selector */}
-            <div className="inline-flex items-center p-0.5 rounded-xl glass-surface border border-stone-300/80 dark:border-white/12 shrink-0">
+            <div className="inline-flex items-center p-0.5 rounded-xl pure-black-surface border border-slate-200 dark:border-white/10 shrink-0">
               {(['fast', 'auto', 'reasoning'] as ChatMode[]).map((m) => (
                 <button
                   key={m}
@@ -518,7 +483,7 @@ export function Composer({
                   className={`min-h-[30px] px-2 sm:px-2.5 rounded-lg text-[11px] font-semibold capitalize transition-all cursor-pointer whitespace-nowrap ${
                     mode === m
                       ? 'gloss-button text-white'
-                      : 'text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE]'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-white'
                   }`}
                 >
                   {m === 'reasoning' ? 'Deep' : m}
@@ -535,8 +500,8 @@ export function Composer({
               aria-label="Toggle auto-speak replies"
               className={`inline-flex items-center justify-center min-w-[36px] min-h-[36px] px-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
                 autoSpeak
-                  ? 'bg-[#B5924C]/14 text-[#7A5D28] dark:bg-[#D4B679]/16 dark:text-[#D4B679]'
-                  : 'text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10'
+                  ? 'bg-purple-500/15 text-purple-600 dark:text-purple-300'
+                  : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06]'
               }`}
             >
               {autoSpeak ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -545,29 +510,29 @@ export function Composer({
             <button
               type="button"
               onClick={onOpenSettings}
-              title="All Characters, Mood, Language & Tools in Settings"
+              title="All Settings, Companions & Controls"
               aria-label="Open Settings"
-              className="inline-flex items-center justify-center gap-1 min-w-[36px] min-h-[36px] px-2 rounded-xl text-xs font-semibold text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center justify-center min-w-[36px] min-h-[36px] px-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-cyan-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
+              <SlidersHorizontal className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0 ml-auto">
+          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
             <button
               type="button"
               onClick={() => void handleVoiceToggle()}
               disabled={isTranscribing}
-              title={isRecording ? 'Stop recording' : `Speak in ${langDisplay.name}`}
+              title={isRecording ? 'Stop recording' : `Voice input (${langDisplay.name})`}
               aria-label={isRecording ? 'Stop recording' : 'Voice input'}
-              className={`inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[36px] sm:min-h-[36px] rounded-xl transition-colors cursor-pointer shrink-0 ${
+              className={`inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[38px] sm:min-h-[38px] rounded-xl transition-all cursor-pointer shrink-0 ${
                 isRecording
-                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                  : 'text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10'
+                  ? 'bg-rose-500/20 text-rose-500 border border-rose-500/40'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-cyan-400 hover:bg-slate-100 dark:hover:bg-white/[0.06]'
               }`}
             >
               {isTranscribing ? (
-                <Loader2 className="w-4 h-4 animate-spin text-[#8C6D32] dark:text-[#D4B679]" />
+                <Loader2 className="w-4 h-4 animate-spin text-cyan-400" />
               ) : (
                 <Mic className="w-4 h-4" />
               )}
@@ -579,7 +544,7 @@ export function Composer({
                 onClick={onStopStreaming}
                 title="Stop generating"
                 aria-label="Stop generating"
-                className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[36px] sm:min-h-[36px] rounded-xl bg-[#121417] dark:bg-[#F3F2EE] text-white dark:text-[#0A0B0E] hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[38px] sm:min-h-[38px] rounded-xl bg-[#0F172A] dark:bg-white text-white dark:text-black hover:opacity-90 transition-opacity cursor-pointer shrink-0"
               >
                 <Square className="w-3.5 h-3.5 fill-current" />
               </button>
@@ -589,7 +554,7 @@ export function Composer({
                 onClick={() => void handleSubmit()}
                 title="Send message"
                 aria-label="Send message"
-                className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[36px] sm:min-h-[36px] rounded-xl gloss-button text-white transition-all cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] sm:min-w-[38px] sm:min-h-[38px] rounded-xl gloss-button text-white transition-all active:scale-95 cursor-pointer shrink-0"
               >
                 <ArrowUp className="w-4 h-4" />
               </button>
@@ -597,9 +562,9 @@ export function Composer({
               <button
                 type="button"
                 onClick={onOpenLiveTalk}
-                title="Talk live with Harnex9 AI"
-                aria-label="Talk live with Harnex9 AI"
-                className="inline-flex items-center justify-center gap-1.5 min-w-[42px] min-h-[42px] sm:min-w-0 sm:min-h-[36px] sm:px-3.5 rounded-xl gloss-button text-white text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                title="Talk live with HARNEX 9 AI"
+                aria-label="Talk live with HARNEX 9 AI"
+                className="inline-flex items-center justify-center gap-1.5 min-w-[42px] min-h-[42px] sm:min-w-0 sm:min-h-[38px] sm:px-3.5 rounded-xl gloss-button text-white text-xs font-semibold transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <AudioLines className="w-4 h-4" />
                 <span className="hidden sm:inline">Talk Live</span>

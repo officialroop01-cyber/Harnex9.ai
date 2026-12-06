@@ -3,14 +3,12 @@ import {
   AudioLines,
   Brain,
   Code2,
-  Crown,
   Download,
   FileSearch,
   Menu,
   Moon,
   PanelLeftOpen,
   Settings,
-  SlidersHorizontal,
   Sun,
   TrendingUp,
 } from 'lucide-react';
@@ -55,8 +53,6 @@ import {
   getFamilyCharacterMeta,
   VOICE_CATALOG,
 } from './lib/voices';
-import { TALK_SECTIONS } from './lib/talkSections';
-import { getPlanMeta } from './lib/plans';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthScreen } from './components/AuthScreen';
 import { Sidebar } from './components/Sidebar';
@@ -67,6 +63,8 @@ import { SettingsModal, type SettingsTab } from './components/SettingsModal';
 import { LanguagePicker } from './components/LanguagePicker';
 import { LiveTalkModal } from './components/LiveTalkModal';
 import { NovyxMark } from './components/NovyxLogo';
+import { HarnexOrb } from './components/HarnexOrb';
+import { AmbientParticles } from './components/AmbientParticles';
 
 const PROMPT_STARTERS_BY_STYLE: Record<
   TalkStyle,
@@ -181,10 +179,19 @@ function NovyxWorkspace() {
   });
   const [isDark, setIsDark] = useState<boolean>(() => resolveIsDark(themePref));
 
+  const [ambientParticlesEnabled, setAmbientParticlesEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('harnex9-particles') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
   const [sidebarDesktopOpen, setSidebarDesktopOpen] = useState(true);
   const [sidebarMobileOpen, setSidebarMobileOpen] = useState(false);
 
   const [conversations, setConversations] = useState<ConversationRecord[]>([]);
+  const [savedConversationIds, setSavedConversationIds] = useState<string[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<MessageRecord[]>([]);
   const [optimisticMessages, setOptimisticMessages] = useState<MessageRecord[]>([]);
@@ -212,7 +219,7 @@ function NovyxWorkspace() {
 
   const [workspaceModalOpen, setWorkspaceModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
-  const [settingsTab, setSettingsTab] = useState<SettingsTab>('talk');
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const [liveTalkOpen, setLiveTalkOpen] = useState(false);
 
@@ -232,7 +239,56 @@ function NovyxWorkspace() {
     activeConversationIdRef.current = activeConversationId;
   }, [activeConversationId]);
 
-  const openSettingsAtTab = useCallback((tab: SettingsTab = 'talk') => {
+  useEffect(() => {
+    if (!userAccount?.uid) {
+      setSavedConversationIds([]);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(`harnex9-saved-chats-${userAccount.uid}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setSavedConversationIds(parsed.filter((v): v is string => typeof v === 'string'));
+          return;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    setSavedConversationIds([]);
+  }, [userAccount?.uid]);
+
+  const toggleSavedConversation = useCallback(
+    (id: string) => {
+      setSavedConversationIds((prev) => {
+        const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+        if (userAccount?.uid) {
+          try {
+            localStorage.setItem(`harnex9-saved-chats-${userAccount.uid}`, JSON.stringify(next));
+          } catch {
+            // ignore storage errors
+          }
+        }
+        return next;
+      });
+    },
+    [userAccount?.uid]
+  );
+
+  const toggleAmbientParticles = useCallback(() => {
+    setAmbientParticlesEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('harnex9-particles', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const openSettingsAtTab = useCallback((tab: SettingsTab = 'general') => {
     setSettingsTab(tab);
     setSettingsModalOpen(true);
   }, []);
@@ -712,6 +768,7 @@ function NovyxWorkspace() {
     setAuthError(null);
     setBannerError(null);
     setConversations([]);
+    setSavedConversationIds([]);
     setMessages([]);
     setOptimisticMessages([]);
     setStreamingMsg(null);
@@ -901,7 +958,7 @@ function NovyxWorkspace() {
     } else if (proposal.type === 'export_report') {
       const targetMsg = displayedMessages.find((m) => m.id === messageId);
       downloadMarkdownReport({
-        title: proposal.title || 'Harnex9 AI Report',
+        title: proposal.title || 'HARNEX 9 AI Report',
         content: targetMsg?.content || proposal.payloadText,
         citations: targetMsg?.citations,
         workersUsed: targetMsg?.workersUsed,
@@ -1040,13 +1097,12 @@ function NovyxWorkspace() {
   const firstName = (userAccount?.displayName || 'there').split(' ')[0];
   const activeCharMeta = getFamilyCharacterMeta(familyCharacter);
   const companionLabel = activeCharMeta ? `${activeCharMeta.emoji} ${activeCharMeta.label}` : undefined;
-  const activePlan = getPlanMeta(userAccount?.planTier || 'free');
   const canExportChat = Boolean(activeConversation && displayedMessages.length > 0);
 
   return (
     <div
       data-neon-mood={talkStyle}
-      className="flex h-[100dvh] overflow-hidden bg-[#F5F4F0] dark:bg-[#0A0B0E] text-[#121417] dark:text-[#F3F2EE] adaptive-ambient-bg"
+      className="flex h-[100dvh] overflow-hidden bg-[#F4F6FB] dark:bg-[#050505] text-[#0F172A] dark:text-[#F4F7FB] adaptive-ambient-bg"
     >
       <Sidebar
         isOpen={sidebarDesktopOpen || sidebarMobileOpen}
@@ -1054,12 +1110,20 @@ function NovyxWorkspace() {
         onCollapseDesktop={() => setSidebarDesktopOpen(false)}
         conversations={conversations}
         activeConversationId={activeConversationId}
+        savedConversationIds={savedConversationIds}
+        onToggleSaveConversation={toggleSavedConversation}
         onSelectConversation={(id) => {
           setStreamingMsg(null);
           setOptimisticMessages([]);
           setActiveConversationId(id);
         }}
         onNewChat={() => {
+          abortControllerRef.current?.abort();
+          setStreamingMsg(null);
+          setOptimisticMessages([]);
+          setActiveConversationId(null);
+        }}
+        onExplore={() => {
           abortControllerRef.current?.abort();
           setStreamingMsg(null);
           setOptimisticMessages([]);
@@ -1076,6 +1140,7 @@ function NovyxWorkspace() {
           if (!token) return;
           await deleteConversationApi(token, id);
           setConversations((prev) => prev.filter((c) => c.id !== id));
+          setSavedConversationIds((prev) => prev.filter((sid) => sid !== id));
           if (activeConversationId === id) {
             setActiveConversationId(null);
             setMessages([]);
@@ -1087,7 +1152,7 @@ function NovyxWorkspace() {
         activeWorkspaceId={activeWorkspaceId}
         onSelectWorkspace={setActiveWorkspaceId}
         onOpenWorkspaceModal={() => setWorkspaceModalOpen(true)}
-        onOpenSettings={(tab = 'talk') => openSettingsAtTab(tab)}
+        onOpenSettings={(tab = 'general') => openSettingsAtTab(tab)}
         onOpenLiveTalk={() => {
           stopAutoSpeakAudio();
           setLiveTalkOpen(true);
@@ -1100,15 +1165,17 @@ function NovyxWorkspace() {
       />
 
       {/* Main Viewport */}
-      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        {/* Sober Luxury Architectural Header */}
-        <header className="flex items-center justify-between gap-2 px-3 sm:px-5 h-14 glass-surface border-b border-stone-300/70 dark:border-white/10 shrink-0">
+      <div className="relative flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        <AmbientParticles enabled={ambientParticlesEnabled} />
+
+        {/* Clean Futuristic Header */}
+        <header className="relative z-10 flex items-center justify-between gap-2 px-3 sm:px-5 h-14 bg-white/80 dark:bg-[#000000]/80 backdrop-blur-xl border-b border-slate-200 dark:border-white/10 shrink-0">
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarMobileOpen(true)}
               aria-label="Open navigation"
-              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
+              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -1119,7 +1186,7 @@ function NovyxWorkspace() {
                 onClick={() => setSidebarDesktopOpen(true)}
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
-                className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
+                className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
               >
                 <PanelLeftOpen className="w-4 h-4" />
               </button>
@@ -1127,11 +1194,11 @@ function NovyxWorkspace() {
 
             <div className="min-w-0 flex items-center gap-2">
               {!sidebarDesktopOpen && <NovyxMark className="hidden lg:block w-5 h-5 shrink-0" />}
-              <span className="text-[15px] sm:text-base font-semibold text-[#121417] dark:text-[#F3F2EE] truncate">
-                {activeConversation ? activeConversation.title : 'Harnex9 AI'}
+              <span className="text-[15px] sm:text-base font-semibold text-[#0F172A] dark:text-[#F4F7FB] truncate">
+                {activeConversation ? activeConversation.title : 'HARNEX 9 AI'}
               </span>
               {activeCharMeta && (
-                <span className="hidden sm:inline text-xs font-medium text-[#8C6D32] dark:text-[#D4B679] truncate whitespace-nowrap">
+                <span className="hidden sm:inline text-xs font-medium text-cyan-600 dark:text-cyan-400 truncate whitespace-nowrap">
                   · {activeCharMeta.emoji} {activeCharMeta.label}
                 </span>
               )}
@@ -1145,23 +1212,12 @@ function NovyxWorkspace() {
                 stopAutoSpeakAudio();
                 setLiveTalkOpen(true);
               }}
-              title="Talk live with Harnex9 AI"
-              aria-label="Talk live with Harnex9 AI"
+              title="Talk live with HARNEX 9 AI"
+              aria-label="Talk live with HARNEX 9 AI"
               className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[36px] sm:px-3.5 rounded-xl text-xs font-semibold gloss-button text-white transition-all cursor-pointer whitespace-nowrap"
             >
               <AudioLines className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               <span className="hidden sm:inline">Talk Live</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => openSettingsAtTab('plans')}
-              title="Memberships & Plans"
-              aria-label="Memberships & Plans"
-              className="hidden sm:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl text-xs font-semibold glass-surface text-[#7A5D28] dark:text-[#D4B679] border border-[#B5924C]/35 dark:border-[#D4B679]/30 hover:border-[#8C6D32]/65 dark:hover:border-[#D4B679]/55 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Crown className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679] shrink-0" />
-              <span>{activePlan.name}</span>
             </button>
 
             {canExportChat && activeConversation && (
@@ -1172,9 +1228,9 @@ function NovyxWorkspace() {
                 }
                 title="Export chat transcript"
                 aria-label="Export chat transcript"
-                className="hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl text-xs font-semibold glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 transition-colors cursor-pointer whitespace-nowrap"
+                className="hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl text-xs font-semibold bg-white dark:bg-[#08090D] border border-slate-200 dark:border-white/12 text-[#0F172A] dark:text-[#F4F7FB] hover:border-cyan-500/50 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Download className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
+                <Download className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                 <span>Export</span>
               </button>
             )}
@@ -1182,21 +1238,21 @@ function NovyxWorkspace() {
             <button
               type="button"
               onClick={() => void handleToggleQuickTheme()}
-              title={isDark ? 'Switch to alabaster light mode' : 'Switch to obsidian dark mode'}
+              title={isDark ? 'Switch to light mode' : 'Switch to pure black dark mode'}
               aria-label="Toggle color theme"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-xl glass-surface border border-stone-300/80 dark:border-white/12 text-[#575D69] dark:text-[#D4B679] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-xl bg-white dark:bg-[#08090D] border border-slate-200 dark:border-white/12 text-slate-600 dark:text-cyan-400 hover:border-cyan-500/50 transition-colors cursor-pointer"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             <button
               type="button"
-              onClick={() => openSettingsAtTab('talk')}
-              title="All Characters, Talk Sections, Tools & Settings"
+              onClick={() => openSettingsAtTab('general')}
+              title="Settings"
               aria-label="Open Settings"
-              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[36px] sm:px-3.5 rounded-xl text-xs font-semibold glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[36px] sm:px-3.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#08090D] border border-slate-200 dark:border-white/12 text-[#0F172A] dark:text-[#F4F7FB] hover:border-cyan-500/50 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Settings className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
+              <Settings className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-cyan-600 dark:text-cyan-400" />
               <span className="hidden sm:inline">Settings</span>
             </button>
           </div>
@@ -1204,7 +1260,7 @@ function NovyxWorkspace() {
 
         {/* Error Notice Banner */}
         {bannerError && (
-          <div className="px-4 sm:px-6 py-2 bg-rose-500/12 border-b border-rose-500/30 text-xs text-rose-700 dark:text-rose-200 flex items-center justify-between gap-4 shrink-0">
+          <div className="relative z-10 px-4 sm:px-6 py-2 bg-rose-500/12 border-b border-rose-500/30 text-xs text-rose-700 dark:text-rose-200 flex items-center justify-between gap-4 shrink-0">
             <span>{bannerError}</span>
             <button
               type="button"
@@ -1216,104 +1272,39 @@ function NovyxWorkspace() {
           </div>
         )}
 
-        {/* Chat Stream / Sober Luxury Welcome Canvas */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+        {/* Chat Stream / Minimal Futuristic 2035 Home */}
+        <main className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden">
           {displayedMessages.length === 0 ? (
             <div className="min-h-full flex flex-col items-center justify-center px-4 sm:px-6 py-6 sm:py-10">
-              <div className="w-full max-w-[860px] space-y-6 sm:space-y-7">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <NovyxMark className="w-8 h-8 sm:w-9 sm:h-9" />
-                    <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8C6D32] dark:text-[#D4B679]">
-                      Harnex9 AI
+              <div className="w-full max-w-[820px] flex flex-col items-center text-center space-y-6 sm:space-y-8">
+                {/* Centered HARNEX 9 AI Identity + Animated Orb */}
+                <div className="flex flex-col items-center space-y-4">
+                  <div className="inline-flex items-center gap-2">
+                    <NovyxMark className="w-6 h-6" />
+                    <span className="text-xs font-semibold uppercase tracking-[0.26em] text-cyan-600 dark:text-cyan-400">
+                      HARNEX 9 AI
                     </span>
                   </div>
-                  <h1 className="text-3xl sm:text-[44px] font-semibold tracking-tight leading-tight text-balance">
-                    <span className="gemini-gradient-text">Hello, {firstName}</span>
-                  </h1>
-                  <p className="text-xl sm:text-[26px] font-medium tracking-tight text-[#575D69] dark:text-[#9CA3AF] leading-snug">
-                    How can we help your day today?
-                  </p>
-                </div>
 
-                {/* Companion Glass Card */}
-                <div className="rounded-2xl glass-panel border border-stone-300/80 dark:border-white/12 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="w-12 h-12 rounded-2xl glass-surface border border-[#B5924C]/40 dark:border-[#D4B679]/30 flex items-center justify-center text-2xl shrink-0 neon-active-card">
-                      {activeCharMeta ? activeCharMeta.emoji : '🤖'}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-[#8C6D32] dark:text-[#D4B679]">
-                        Talking With
-                      </div>
-                      <div className="text-base font-semibold text-[#121417] dark:text-[#F3F2EE] truncate">
-                        {activeCharMeta
-                          ? `${activeCharMeta.label} (${activeCharMeta.relationTag})`
-                          : 'Harnex9 AI · Unified Mind'}
-                      </div>
-                      <p className="text-xs text-[#575D69] dark:text-[#9CA3AF] truncate">
-                        {activeCharMeta
-                          ? activeCharMeta.tagline
-                          : 'Papa, Mumma, Big Brother & Big Sister · All world languages'}
-                      </p>
-                    </div>
-                  </div>
+                  <HarnexOrb size="lg" />
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => openSettingsAtTab('talk')}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl glass-surface hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 border border-stone-300/80 dark:border-white/12 text-xs font-semibold text-[#121417] dark:text-[#F3F2EE] transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
-                      <span>All Characters &amp; Settings</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        stopAutoSpeakAudio();
-                        setLiveTalkOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl gloss-button text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
-                    >
-                      <AudioLines className="w-3.5 h-3.5" />
-                      <span>Start Live Voice</span>
-                    </button>
+                  <div className="space-y-1.5">
+                    <h1 className="text-3xl sm:text-[42px] font-semibold tracking-tight leading-tight text-balance">
+                      <span className="gemini-gradient-text">Hello, {firstName}</span>
+                    </h1>
+                    <p className="text-base sm:text-xl font-medium text-slate-600 dark:text-slate-300">
+                      How can I help your day today?
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {activeCharMeta
+                        ? `Speaking with ${activeCharMeta.emoji} ${activeCharMeta.label}`
+                        : 'Futuristic intelligence · Warm, friendly, and family-safe'}
+                    </p>
                   </div>
                 </div>
 
-                {/* 3 Talk Sections Selector Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {TALK_SECTIONS.map((sec) => {
-                    const isSelected = talkStyle === sec.id;
-                    return (
-                      <button
-                        key={sec.id}
-                        type="button"
-                        onClick={() => void handleChangeTalkStyle(sec.id)}
-                        className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                          isSelected
-                            ? 'glass-panel border-[#B5924C]/60 dark:border-[#D4B679]/55 neon-active-card'
-                            : 'glass-surface border-stone-300/80 dark:border-white/10 hover:border-[#8C6D32]/45 dark:hover:border-[#D4B679]/40'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 text-xs font-semibold text-[#121417] dark:text-[#F3F2EE]">
-                          <span>{sec.emoji}</span>
-                          <span>
-                            {sec.number}. {sec.label}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-[11px] text-[#575D69] dark:text-[#9CA3AF] leading-snug">
-                          {sec.tagline}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Refined Prompt Starter Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {/* Clean Suggested Prompt Cards */}
+                <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left">
                   {PROMPT_STARTERS_BY_STYLE[talkStyle].map((starter) => {
                     const Icon = starter.icon;
                     return (
@@ -1321,39 +1312,19 @@ function NovyxWorkspace() {
                         key={starter.title}
                         type="button"
                         onClick={() => void handleSendMessage(starter.prompt, [])}
-                        className="group text-left p-4 rounded-2xl glass-panel border border-stone-300/80 dark:border-white/12 hover:border-[#8C6D32]/55 dark:hover:border-[#D4B679]/50 hover:neon-active-card transition-all flex flex-col justify-between gap-4 min-h-[120px] sm:min-h-[140px] cursor-pointer"
+                        className="group p-4 rounded-2xl bg-white/85 dark:bg-[#08090D]/90 border border-slate-200 dark:border-white/10 hover:border-cyan-500/55 hover:shadow-[0_0_24px_-8px_rgba(34,211,238,0.45)] transition-all flex flex-col justify-between gap-4 min-h-[120px] sm:min-h-[136px] cursor-pointer"
                       >
-                        <p className="text-[13px] font-medium text-[#121417] dark:text-[#F3F2EE] leading-snug line-clamp-3">
+                        <p className="text-[13px] font-medium text-[#0F172A] dark:text-[#F4F7FB] leading-snug line-clamp-3">
                           {starter.title}
                         </p>
                         <div className="flex justify-end">
-                          <span className="w-9 h-9 rounded-xl glass-surface border border-stone-300/75 dark:border-white/12 inline-flex items-center justify-center text-[#8C6D32] dark:text-[#D4B679] group-hover:scale-105 transition-transform">
+                          <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#000000] border border-slate-200 dark:border-white/12 inline-flex items-center justify-center text-cyan-600 dark:text-cyan-400 group-hover:scale-105 group-hover:border-cyan-500/50 transition-all">
                             <Icon className="w-4 h-4" />
                           </span>
                         </div>
                       </button>
                     );
                   })}
-                </div>
-
-                {/* Concise Memberships Bar */}
-                <div className="rounded-2xl glass-surface border border-stone-300/80 dark:border-white/12 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Crown className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679] shrink-0" />
-                    <div className="text-xs text-[#575D69] dark:text-[#9CA3AF] truncate">
-                      <span className="font-semibold text-[#121417] dark:text-[#F3F2EE]">
-                        Active: {activePlan.name}
-                      </span>{' '}
-                      · Discovery · Essential · Advanced · Elite
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => openSettingsAtTab('plans')}
-                    className="min-h-[36px] px-3.5 rounded-xl text-xs font-semibold bg-[#B5924C]/12 text-[#7A5D28] dark:bg-[#D4B679]/14 dark:text-[#D4B679] border border-[#B5924C]/35 dark:border-[#D4B679]/30 hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap self-start sm:self-center shrink-0"
-                  >
-                    View Plans &amp; Benefits
-                  </button>
                 </div>
               </div>
             </div>
@@ -1380,28 +1351,30 @@ function NovyxWorkspace() {
         </main>
 
         {/* Bottom Composer */}
-        <Composer
-          mode={mode}
-          onChangeMode={setMode}
-          talkStyle={talkStyle}
-          onChangeTalkStyle={(style) => void handleChangeTalkStyle(style)}
-          webSearch={webSearch}
-          onToggleWebSearch={() => setWebSearch((prev) => !prev)}
-          language={preferredLanguage}
-          onOpenLanguagePicker={() => setLanguagePickerOpen(true)}
-          autoSpeak={autoSpeak}
-          onToggleAutoSpeak={() => void handleToggleAutoSpeak()}
-          onOpenSettings={() => openSettingsAtTab('talk')}
-          onOpenLiveTalk={() => {
-            stopAutoSpeakAudio();
-            setLiveTalkOpen(true);
-          }}
-          isStreaming={isStreamingNow}
-          onStopStreaming={() => abortControllerRef.current?.abort()}
-          onSendMessage={handleSendMessage}
-          idTokenGetter={getIdToken}
-          onErrorNotice={setBannerError}
-        />
+        <div className="relative z-10">
+          <Composer
+            mode={mode}
+            onChangeMode={setMode}
+            talkStyle={talkStyle}
+            onChangeTalkStyle={(style) => void handleChangeTalkStyle(style)}
+            webSearch={webSearch}
+            onToggleWebSearch={() => setWebSearch((prev) => !prev)}
+            language={preferredLanguage}
+            onOpenLanguagePicker={() => setLanguagePickerOpen(true)}
+            autoSpeak={autoSpeak}
+            onToggleAutoSpeak={() => void handleToggleAutoSpeak()}
+            onOpenSettings={() => openSettingsAtTab('general')}
+            onOpenLiveTalk={() => {
+              stopAutoSpeakAudio();
+              setLiveTalkOpen(true);
+            }}
+            isStreaming={isStreamingNow}
+            onStopStreaming={() => abortControllerRef.current?.abort()}
+            onSendMessage={handleSendMessage}
+            idTokenGetter={getIdToken}
+            onErrorNotice={setBannerError}
+          />
+        </div>
       </div>
 
       {/* Modals */}
@@ -1464,6 +1437,8 @@ function NovyxWorkspace() {
             exportConversationTranscript(activeConversation.title, displayedMessages);
           }
         }}
+        ambientParticlesEnabled={ambientParticlesEnabled}
+        onToggleAmbientParticles={toggleAmbientParticles}
         onSaveProfile={async ({ displayName, email, profileBio }) => {
           const token = authTokenRef.current;
           if (!token) return;

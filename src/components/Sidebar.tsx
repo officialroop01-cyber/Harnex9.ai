@@ -1,14 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import {
   AudioLines,
+  Bookmark,
   Check,
+  Compass,
   FolderKanban,
+  HelpCircle,
   MessageSquare,
   PanelLeftClose,
   Pencil,
   Plus,
   Search,
   Settings,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -19,7 +23,6 @@ import type {
   UserAccountRecord,
   WorkspaceRecord,
 } from '../types/novyx';
-import { TALK_SECTIONS } from '../lib/talkSections';
 import { getFamilyCharacterMeta } from '../lib/voices';
 import { getPlanMeta } from '../lib/plans';
 import type { SettingsTab } from './SettingsModal';
@@ -31,8 +34,11 @@ interface SidebarProps {
   onCollapseDesktop: () => void;
   conversations: ConversationRecord[];
   activeConversationId: string | null;
+  savedConversationIds?: string[];
+  onToggleSaveConversation?: (id: string) => void;
   onSelectConversation: (id: string) => void;
   onNewChat: () => void;
+  onExplore?: () => void;
   onRenameConversation: (id: string, title: string) => Promise<void>;
   onDeleteConversation: (id: string) => Promise<void>;
   workspaces: WorkspaceRecord[];
@@ -77,8 +83,11 @@ export function Sidebar({
   onCollapseDesktop,
   conversations,
   activeConversationId,
+  savedConversationIds = [],
+  onToggleSaveConversation,
   onSelectConversation,
   onNewChat,
+  onExplore,
   onRenameConversation,
   onDeleteConversation,
   workspaces,
@@ -87,22 +96,23 @@ export function Sidebar({
   onOpenWorkspaceModal,
   onOpenSettings,
   onOpenLiveTalk,
-  talkStyle,
-  onChangeTalkStyle,
   familyCharacter,
   userAccount,
   userEmail,
 }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [savedOnly, setSavedOnly] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
 
   const activeChar = getFamilyCharacterMeta(familyCharacter);
   const activePlan = getPlanMeta(userAccount?.planTier || 'free');
+  const savedSet = useMemo(() => new Set(savedConversationIds), [savedConversationIds]);
 
   const filteredConversations = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return conversations.filter((c) => {
+      if (savedOnly && !savedSet.has(c.id)) return false;
       const workspaceMatch =
         activeWorkspaceId === 'all' || (c.workspaceId || 'general') === activeWorkspaceId;
       if (!workspaceMatch) return false;
@@ -112,7 +122,7 @@ export function Sidebar({
         c.lastMessagePreview.toLowerCase().includes(q)
       );
     });
-  }, [conversations, searchQuery, activeWorkspaceId]);
+  }, [conversations, searchQuery, activeWorkspaceId, savedOnly, savedSet]);
 
   const groups = useMemo(
     () => groupConversationsByRecency(filteredConversations),
@@ -128,13 +138,13 @@ export function Sidebar({
   };
 
   const sidebarContent = (
-    <aside className="flex flex-col h-full w-[85vw] max-w-[300px] lg:w-[280px] glass-panel border-r border-stone-300/75 dark:border-white/10 select-none pb-[env(safe-area-inset-bottom)]">
+    <aside className="flex flex-col h-full w-[85vw] max-w-[300px] lg:w-[276px] bg-white/95 dark:bg-[#000000] border-r border-slate-200 dark:border-white/[0.08] select-none pb-[env(safe-area-inset-bottom)]">
       {/* Top Brand & Collapse Row */}
-      <div className="flex items-center justify-between px-4 h-14 shrink-0">
+      <div className="flex items-center justify-between px-4 h-14 border-b border-slate-200/70 dark:border-white/[0.06] shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <NovyxMark className="w-6 h-6 shrink-0" />
-          <span className="text-[16px] font-semibold tracking-tight text-[#121417] dark:text-[#F3F2EE] whitespace-nowrap">
-            Harnex9 AI
+          <span className="font-display text-[15px] font-semibold tracking-tight text-[#0F172A] dark:text-[#F4F7FB] whitespace-nowrap">
+            HARNEX 9 AI
           </span>
         </div>
 
@@ -143,7 +153,7 @@ export function Sidebar({
           onClick={onCollapseDesktop}
           title="Collapse sidebar"
           aria-label="Collapse sidebar"
-          className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-slate-500 dark:text-slate-400 hover:text-cyan-500 dark:hover:text-cyan-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
         >
           <PanelLeftClose className="w-4 h-4" />
         </button>
@@ -152,198 +162,187 @@ export function Sidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Close navigation"
-          className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Quick Actions: New Chat, Active Companion, 3 Talk Sections, Search, Folders */}
-      <div className="px-3 pb-3 space-y-2.5 shrink-0">
-        {/* Your Profile Area */}
+      {/* Primary Navigation */}
+      <div className="px-3 pt-3 pb-2.5 space-y-2 shrink-0">
         <button
           type="button"
           onClick={() => {
-            onOpenSettings('account');
-            onCloseMobile();
-          }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl glass-surface border border-stone-300/80 dark:border-white/12 hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 transition-colors text-left cursor-pointer"
-        >
-          <div className="w-8 h-8 rounded-full gloss-button text-white flex items-center justify-center text-xs font-semibold shrink-0">
-            {(userAccount?.displayName || userEmail || 'H').slice(0, 1).toUpperCase()}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#8C6D32] dark:text-[#D4B679]">
-              Your Profile
-            </div>
-            <div className="text-xs font-semibold text-[#121417] dark:text-[#F3F2EE] truncate">
-              {userAccount?.displayName || 'Complete Profile'}
-            </div>
-            <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF] truncate">
-              {userAccount?.profileBio || userEmail || 'Profile Active'}
-            </div>
-          </div>
-          <span className="text-[11px] font-semibold text-[#8C6D32] dark:text-[#D4B679] shrink-0">
-            Edit
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
+            setSavedOnly(false);
             onNewChat();
             onCloseMobile();
           }}
-          className="w-full flex items-center gap-2.5 min-h-[44px] px-4 rounded-xl glass-surface hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+          className="w-full flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-2xl gloss-button text-white text-sm font-semibold transition-all cursor-pointer whitespace-nowrap"
         >
-          <Plus className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679]" />
+          <Plus className="w-4 h-4" />
           <span>New Chat</span>
         </button>
 
-        {/* Active Companion + 1-Tap Talk Live Card */}
-        <div className="rounded-xl glass-surface border border-stone-300/80 dark:border-white/12 p-2.5 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-8 h-8 rounded-lg bg-stone-900/5 dark:bg-white/10 border border-stone-300/70 dark:border-white/12 flex items-center justify-center text-base shrink-0">
-                {activeChar ? activeChar.emoji : '🤖'}
+        {/* Core Sidebar Links: Explore, Saved Chats, AI Tools, Projects, Settings, Help & Support */}
+        <nav aria-label="Sidebar navigation" className="grid grid-cols-2 gap-1.5 pt-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              setSavedOnly(false);
+              if (onExplore) onExplore();
+              else onNewChat();
+              onCloseMobile();
+            }}
+            className={`flex items-center gap-2 min-h-[38px] px-3 rounded-xl text-xs font-medium border transition-all cursor-pointer whitespace-nowrap ${
+              !activeConversationId && !savedOnly
+                ? 'bg-cyan-500/10 border-cyan-500/40 text-blue-700 dark:text-cyan-300'
+                : 'bg-slate-50 dark:bg-[#08090D] border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:border-cyan-400/35'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400 shrink-0" />
+            <span>Explore</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSavedOnly((prev) => !prev)}
+            className={`flex items-center justify-between gap-1.5 min-h-[38px] px-3 rounded-xl text-xs font-medium border transition-all cursor-pointer whitespace-nowrap ${
+              savedOnly
+                ? 'bg-purple-500/15 border-purple-400/50 text-purple-700 dark:text-purple-300 neon-active-card'
+                : 'bg-slate-50 dark:bg-[#08090D] border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:border-purple-400/35'
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5 truncate">
+              <Bookmark className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+              <span className="truncate">Saved</span>
+            </span>
+            {savedConversationIds.length > 0 && (
+              <span className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                {savedConversationIds.length}
               </span>
-              <div className="min-w-0">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#8C6D32] dark:text-[#D4B679]">
-                  Talking With
-                </div>
-                <div className="text-xs font-semibold text-[#121417] dark:text-[#F3F2EE] truncate">
-                  {activeChar ? activeChar.label : 'Harnex9 AI'}
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                onOpenSettings('talk');
-                onCloseMobile();
-              }}
-              className="min-h-[32px] px-2.5 rounded-lg text-[11px] font-semibold bg-stone-900/5 dark:bg-white/10 text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Switch
-            </button>
-          </div>
+            )}
+          </button>
 
           <button
             type="button"
             onClick={() => {
-              onOpenLiveTalk();
+              onOpenSettings('general');
               onCloseMobile();
             }}
-            className="w-full inline-flex items-center justify-center gap-1.5 min-h-[38px] px-3 rounded-lg gloss-button text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+            className="flex items-center gap-2 min-h-[38px] px-3 rounded-xl text-xs font-medium bg-slate-50 dark:bg-[#08090D] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:border-cyan-400/35 transition-all cursor-pointer whitespace-nowrap"
           >
-            <AudioLines className="w-3.5 h-3.5" />
-            <span>Talk Live Now</span>
+            <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+            <span>AI Tools</span>
           </button>
-        </div>
 
-        {/* Quick 3 Talk Sections Switcher */}
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl glass-surface border border-stone-300/80 dark:border-white/12">
-          {TALK_SECTIONS.map((sec) => {
-            const active = talkStyle === sec.id;
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => onChangeTalkStyle(sec.id)}
-                title={`${sec.number}. ${sec.label} — ${sec.tagline}`}
-                className={`min-h-[34px] px-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap truncate ${
-                  active
-                    ? 'bg-[#B5924C]/14 text-[#7A5D28] dark:bg-[#D4B679]/16 dark:text-[#D4B679] border border-[#B5924C]/40 dark:border-[#D4B679]/35'
-                    : 'text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE]'
-                }`}
-              >
-                {sec.emoji} {sec.shortLabel}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Search Chats */}
-        <div className="relative">
-          <Search className="w-3.5 h-3.5 text-[#575D69] dark:text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search chats..."
-            aria-label="Search conversations"
-            className="w-full min-h-[40px] sm:min-h-[38px] pl-9 pr-8 rounded-xl text-[13px] glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] placeholder:text-[#787F8C] dark:placeholder:text-[#717886] focus:outline-none focus:border-[#8C6D32] dark:focus:border-[#D4B679]"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="Clear search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#575D69] hover:text-[#121417] dark:hover:text-[#F3F2EE] cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        {/* Workspace Folder Filter + Manage */}
-        <div className="flex items-center gap-1.5">
-          <select
-            value={activeWorkspaceId}
-            onChange={(e) => onSelectWorkspace(e.target.value)}
-            aria-label="Filter by workspace folder"
-            className="flex-1 min-w-0 min-h-[36px] px-2.5 rounded-xl text-xs font-semibold glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] focus:outline-none focus:border-[#8C6D32] dark:focus:border-[#D4B679] cursor-pointer"
-          >
-            <option value="all">All Folders</option>
-            <option value="general">General</option>
-            {workspaces.map((ws) => (
-              <option key={ws.id} value={ws.id}>
-                {ws.name}
-              </option>
-            ))}
-          </select>
           <button
             type="button"
             onClick={() => {
               onOpenWorkspaceModal();
               onCloseMobile();
             }}
-            title="Manage family & project folders"
-            aria-label="Manage folders"
-            className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-xl text-xs font-semibold glass-surface border border-stone-300/80 dark:border-white/12 text-[#575D69] dark:text-[#9CA3AF] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 hover:text-[#121417] dark:hover:text-[#F3F2EE] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 min-h-[38px] px-3 rounded-xl text-xs font-medium bg-slate-50 dark:bg-[#08090D] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:border-cyan-400/35 transition-all cursor-pointer whitespace-nowrap"
           >
-            <FolderKanban className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
-            <span>Folders</span>
+            <FolderKanban className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
+            <span>Projects</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onOpenSettings('appearance');
+              onCloseMobile();
+            }}
+            className="flex items-center gap-2 min-h-[38px] px-3 rounded-xl text-xs font-medium bg-slate-50 dark:bg-[#08090D] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:border-cyan-400/35 transition-all cursor-pointer whitespace-nowrap"
+          >
+            <Settings className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300 shrink-0" />
+            <span>Settings</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onOpenSettings('about');
+              onCloseMobile();
+            }}
+            className="flex items-center gap-2 min-h-[38px] px-3 rounded-xl text-xs font-medium bg-slate-50 dark:bg-[#08090D] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:border-cyan-400/35 transition-all cursor-pointer whitespace-nowrap"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+            <span>Help</span>
+          </button>
+        </nav>
+
+        {/* Project Filter */}
+        <select
+          value={activeWorkspaceId}
+          onChange={(e) => onSelectWorkspace(e.target.value)}
+          aria-label="Filter chats by project"
+          className="w-full min-h-[36px] px-3 rounded-xl text-xs font-medium bg-slate-50 dark:bg-[#08090D] border border-slate-200 dark:border-white/[0.08] text-[#0F172A] dark:text-[#F4F7FB] focus:outline-none focus:border-cyan-400/60 cursor-pointer"
+        >
+          <option value="all">All Projects</option>
+          <option value="general">General</option>
+          {workspaces.map((ws) => (
+            <option key={ws.id} value={ws.id}>
+              {ws.name}
+            </option>
+          ))}
+        </select>
+
+        {/* Search Chat History */}
+        <div className="relative">
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search chat history..."
+            aria-label="Search chat history"
+            className="w-full min-h-[38px] pl-9 pr-8 rounded-xl text-xs bg-slate-50 dark:bg-[#08090D] border border-slate-200 dark:border-white/[0.08] text-[#0F172A] dark:text-[#F4F7FB] placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/60 transition-colors"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Conversation History List */}
+      {/* Chat History List */}
       <div className="flex-1 overflow-y-auto px-2.5 py-1 space-y-4">
         {groups.length === 0 ? (
           <div className="px-3 py-8 text-center">
-            <MessageSquare className="w-5 h-5 mx-auto mb-2 text-[#575D69] dark:text-[#9CA3AF]" />
-            <p className="text-xs text-[#575D69] dark:text-[#9CA3AF]">
-              {searchQuery ? 'No matching conversations' : 'Start a new chat above'}
+            <MessageSquare className="w-5 h-5 mx-auto mb-2 text-slate-400 dark:text-slate-600" />
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {savedOnly
+                ? 'No saved chats yet. Tap the bookmark icon on any chat.'
+                : searchQuery
+                  ? 'No matching conversations'
+                  : 'Your chat history appears here'}
             </p>
           </div>
         ) : (
           groups.map((group) => (
             <div key={group.label} className="space-y-1">
-              <div className="px-3 py-1 text-[11px] font-semibold text-[#575D69] dark:text-[#9CA3AF]">
+              <div className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 {group.label}
               </div>
               {group.items.map((conv) => {
                 const isActive = conv.id === activeConversationId;
                 const isEditing = editingId === conv.id;
+                const isSaved = savedSet.has(conv.id);
 
                 return (
                   <div
                     key={conv.id}
-                    className={`group flex items-center gap-1.5 rounded-xl px-3 min-h-[42px] sm:min-h-[38px] transition-all ${
+                    className={`group flex items-center gap-1 rounded-xl px-2.5 min-h-[42px] sm:min-h-[38px] transition-all ${
                       isActive
-                        ? 'bg-[#B5924C]/12 text-[#121417] dark:bg-[#D4B679]/14 dark:text-[#F3F2EE] border border-[#B5924C]/40 dark:border-[#D4B679]/35 neon-active-card'
-                        : 'text-[#121417] dark:text-[#F3F2EE] hover:bg-stone-900/5 dark:hover:bg-white/8 border border-transparent'
+                        ? 'bg-gradient-to-r from-blue-500/15 via-cyan-500/10 to-purple-500/15 text-[#0F172A] dark:text-white border border-cyan-400/35 neon-active-card'
+                        : 'text-[#0F172A] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.05] border border-transparent'
                     }`}
                   >
                     {isEditing ? (
@@ -359,12 +358,12 @@ export function Sidebar({
                           value={editingTitle}
                           onChange={(e) => setEditingTitle(e.target.value)}
                           onBlur={() => void commitRename(conv.id)}
-                          className="flex-1 min-w-0 text-xs bg-transparent border-b border-[#8C6D32] dark:border-[#D4B679] focus:outline-none py-0.5"
+                          className="flex-1 min-w-0 text-xs bg-transparent border-b border-cyan-400 focus:outline-none py-0.5"
                         />
                         <button
                           type="submit"
                           aria-label="Save title"
-                          className="text-[#8C6D32] dark:text-[#D4B679] p-1.5 cursor-pointer"
+                          className="text-cyan-400 p-1.5 cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                         </button>
@@ -384,6 +383,24 @@ export function Sidebar({
                           </div>
                         </button>
                         <div className="flex items-center gap-0.5 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                          {onToggleSaveConversation && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleSaveConversation(conv.id);
+                              }}
+                              title={isSaved ? 'Remove from Saved Chats' : 'Save chat'}
+                              aria-label={isSaved ? 'Remove from Saved Chats' : 'Save chat'}
+                              className={`p-1.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer ${
+                                isSaved ? 'text-purple-500 dark:text-purple-400 opacity-100' : ''
+                              }`}
+                            >
+                              <Bookmark
+                                className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`}
+                              />
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={(e) => {
@@ -420,37 +437,40 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Footer Unified Settings & Account Entry */}
-      <div className="p-3 border-t border-stone-300/70 dark:border-white/10 shrink-0">
+      {/* Footer Live Voice + Your Profile Dock */}
+      <div className="p-3 border-t border-slate-200/80 dark:border-white/[0.08] space-y-2 shrink-0">
         <button
           type="button"
           onClick={() => {
-            onOpenSettings('account');
+            onOpenLiveTalk();
             onCloseMobile();
           }}
-          className="w-full flex items-center gap-2.5 px-2.5 py-2 min-h-[50px] rounded-xl glass-surface border border-stone-300/80 dark:border-white/12 hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 transition-colors text-left cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 min-h-[40px] px-3 rounded-xl bg-slate-100 dark:bg-[#0A0C12] border border-cyan-500/30 hover:border-cyan-400/60 text-xs font-semibold text-[#0F172A] dark:text-cyan-300 transition-all cursor-pointer whitespace-nowrap"
         >
-          {userAccount?.photoURL ? (
-            <img
-              src={userAccount.photoURL}
-              alt={userAccount.displayName}
-              referrerPolicy="no-referrer"
-              className="w-8 h-8 rounded-full object-cover shrink-0 border border-stone-300/75 dark:border-white/20"
-            />
-          ) : (
-            <div className="w-8 h-8 rounded-full gloss-button text-white flex items-center justify-center text-xs font-semibold shrink-0">
-              {(userAccount?.displayName || userEmail || 'H').slice(0, 1).toUpperCase()}
-            </div>
-          )}
+          <AudioLines className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" />
+          <span>Talk Live · {activeChar ? activeChar.label : 'HARNEX 9 AI'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onOpenSettings('personalization');
+            onCloseMobile();
+          }}
+          className="w-full flex items-center gap-2.5 px-2.5 py-2 min-h-[48px] rounded-xl bg-slate-50 dark:bg-[#08090D] border border-slate-200 dark:border-white/[0.08] hover:border-cyan-400/45 transition-colors text-left cursor-pointer"
+        >
+          <div className="w-8 h-8 rounded-full gloss-button text-white flex items-center justify-center text-xs font-semibold shrink-0">
+            {(userAccount?.displayName || userEmail || 'H').slice(0, 1).toUpperCase()}
+          </div>
           <div className="flex-1 min-w-0">
-            <div className="text-xs font-semibold text-[#121417] dark:text-[#F3F2EE] truncate">
-              {userAccount?.displayName || 'Profile & Settings'}
+            <div className="text-xs font-semibold text-[#0F172A] dark:text-[#F4F7FB] truncate">
+              {userAccount?.displayName || 'Your Profile'}
             </div>
-            <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF] truncate">
-              {activeChar ? `${activeChar.emoji} ${activeChar.label}` : 'Harnex9 AI'} · {activePlan.name}
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              {activePlan.name} · {userEmail || 'Settings'}
             </div>
           </div>
-          <Settings className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679] shrink-0" />
+          <Settings className="w-4 h-4 text-slate-400 dark:text-cyan-400 shrink-0" />
         </button>
       </div>
     </aside>
@@ -458,16 +478,20 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop persistent sidebar */}
-      <div className={`hidden lg:block shrink-0 ${isOpen ? 'w-[280px]' : 'w-0 overflow-hidden'}`}>
-        {isOpen && sidebarContent}
+      {/* Smooth Collapsible Desktop Sidebar */}
+      <div
+        className={`hidden lg:block shrink-0 transition-[width,opacity] duration-300 ease-out overflow-hidden ${
+          isOpen ? 'w-[276px] opacity-100' : 'w-0 opacity-0'
+        }`}
+      >
+        <div className="w-[276px] h-full">{sidebarContent}</div>
       </div>
 
-      {/* Mobile slide-over drawer */}
+      {/* Mobile Slide-Over Drawer */}
       {isOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-[3px]"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

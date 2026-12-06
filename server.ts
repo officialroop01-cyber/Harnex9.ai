@@ -644,8 +644,8 @@ async function startServer() {
 
     const speechStyle =
       safeLanguage && safeLanguage.toLowerCase() !== 'auto'
-        ? `Speak naturally and clearly in ${safeLanguage} with warm, grounded human emotion, authentic pronunciation, and natural conversational rhythm.`
-        : 'Detect the language of the text automatically (such as Punjabi, Hindi, English, or any world language) and speak naturally in that language with warm, grounded human emotion and clear pronunciation.';
+        ? `Speak naturally in ${safeLanguage} with deep emotional warmth, expressive human cadence, gentle empathy, and clear mentor-like poise—never flat or robotic.`
+        : 'Detect the language of the text automatically (such as Punjabi, Hindi, English, or any world language) and speak naturally in that language with deep emotional warmth, expressive human cadence, and clear mentor-like poise—never flat or robotic.';
 
     try {
       const response = await withRetry(() =>

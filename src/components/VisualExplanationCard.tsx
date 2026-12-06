@@ -141,7 +141,7 @@ function safeParseVisual(rawJson: string): VisualPayload | null {
 function StepConnector({ isCycle }: { isCycle?: boolean }) {
   return (
     <>
-      <div className="hidden md:flex items-center justify-center shrink-0 text-[#8C6D32] dark:text-[#D4B679]">
+      <div className="hidden md:flex items-center justify-center shrink-0 text-blue-600 dark:text-cyan-400">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
             d="M4 12H20M20 12L14 6M20 12L14 18"
@@ -152,7 +152,7 @@ function StepConnector({ isCycle }: { isCycle?: boolean }) {
           />
         </svg>
       </div>
-      <div className="flex md:hidden items-center justify-center py-0.5 text-[#8C6D32] dark:text-[#D4B679]">
+      <div className="flex md:hidden items-center justify-center py-0.5 text-blue-600 dark:text-cyan-400">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
             d={isCycle ? 'M12 4V20M12 20L7 15M12 20L17 15' : 'M12 4V20M12 20L6 14M12 20L18 14'}
@@ -172,9 +172,9 @@ export function VisualExplanationCard({ rawJson }: { rawJson: string }) {
 
   if (!visual) {
     return (
-      <div className="my-4 rounded-2xl border border-stone-300/80 dark:border-white/12 glass-panel p-4">
-        <div className="flex items-center gap-2.5 text-xs font-medium text-[#575D69] dark:text-[#9CA3AF]">
-          <Sparkles className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679] animate-pulse shrink-0" />
+      <div className="my-4 rounded-2xl border border-slate-200 dark:border-white/12 glass-panel p-4">
+        <div className="flex items-center gap-2.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <Sparkles className="w-4 h-4 text-blue-600 dark:text-cyan-400 animate-pulse shrink-0" />
           <span>Sketching visual guide...</span>
         </div>
       </div>
@@ -182,19 +182,19 @@ export function VisualExplanationCard({ rawJson }: { rawJson: string }) {
   }
 
   return (
-    <figure className="my-4 rounded-3xl border border-stone-300/80 dark:border-white/12 glass-panel p-4 sm:p-5 overflow-hidden">
+    <figure className="my-4 rounded-3xl border border-slate-200 dark:border-white/12 glass-panel p-4 sm:p-5 overflow-hidden">
       {/* Header */}
       <figcaption className="flex items-start justify-between gap-3 mb-4">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8C6D32] dark:text-[#D4B679] mb-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-cyan-400 mb-1">
             <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>Visual Explanation</span>
           </div>
-          <h4 className="font-display text-[15px] sm:text-base font-semibold text-[#121417] dark:text-[#F3F2EE] leading-snug">
+          <h4 className="font-display text-[15px] sm:text-base font-semibold text-[#0F172A] dark:text-[#F4F7FB] leading-snug">
             {visual.title}
           </h4>
           {visual.subtitle && (
-            <p className="text-xs text-[#575D69] dark:text-[#9CA3AF] mt-0.5 leading-relaxed">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
               {visual.subtitle}
             </p>
           )}
@@ -207,20 +207,20 @@ export function VisualExplanationCard({ rawJson }: { rawJson: string }) {
           <div className="flex flex-col md:flex-row md:items-stretch gap-2">
             {visual.nodes.map((node, index) => (
               <React.Fragment key={`${node.label}_${index}`}>
-                <div className="flex-1 min-w-0 rounded-2xl glass-surface border border-stone-300/80 dark:border-white/10 p-3.5 flex flex-col gap-2">
+                <div className="flex-1 min-w-0 rounded-2xl pure-black-surface border border-slate-200 dark:border-white/10 p-3.5 flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="w-9 h-9 rounded-xl bg-[#B5924C]/12 dark:bg-[#D4B679]/14 border border-[#B5924C]/25 dark:border-[#D4B679]/25 flex items-center justify-center text-lg shrink-0">
+                    <span className="w-9 h-9 rounded-xl bg-cyan-500/12 border border-cyan-400/25 flex items-center justify-center text-lg shrink-0">
                       {node.icon || (visual.type === 'cycle' ? '🔄' : '✨')}
                     </span>
-                    <span className="text-[11px] font-medium text-[#8C6D32] dark:text-[#D4B679] whitespace-nowrap">
+                    <span className="text-[11px] font-medium text-blue-600 dark:text-cyan-400 whitespace-nowrap">
                       {node.badge || `${visual.type === 'cycle' ? 'Phase' : 'Step'} ${index + 1}`}
                     </span>
                   </div>
-                  <div className="text-[13px] font-semibold text-[#121417] dark:text-[#F3F2EE] leading-snug">
+                  <div className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F4F7FB] leading-snug">
                     {node.label}
                   </div>
                   {node.detail && (
-                    <p className="text-xs text-[#575D69] dark:text-[#9CA3AF] leading-relaxed m-0">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed m-0">
                       {node.detail}
                     </p>
                   )}
@@ -233,7 +233,7 @@ export function VisualExplanationCard({ rawJson }: { rawJson: string }) {
           </div>
 
           {visual.type === 'cycle' && visual.nodes.length >= 2 && (
-            <div className="flex items-center justify-center gap-2 pt-1 text-xs font-medium text-[#8C6D32] dark:text-[#D4B679]">
+            <div className="flex items-center justify-center gap-2 pt-1 text-xs font-medium text-blue-600 dark:text-cyan-400">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path
                   d="M21 12A9 9 0 1 1 18.36 5.64M21 3V9H15"
@@ -257,7 +257,7 @@ export function VisualExplanationCard({ rawJson }: { rawJson: string }) {
               <span className="text-xl leading-none">{visual.centerIcon || '🧠'}</span>
               <span className="text-sm font-semibold">{visual.title}</span>
             </div>
-            <svg width="180" height="24" viewBox="0 0 180 24" fill="none" className="text-[#B5924C]/55 dark:text-[#D4B679]/55" aria-hidden="true">
+            <svg width="180" height="24" viewBox="0 0 180 24" fill="none" className="text-cyan-400/55" aria-hidden="true">
               <path d="M90 0V12M20 12H160M20 12V24M90 12V24M160 12V24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </div>
@@ -265,17 +265,17 @@ export function VisualExplanationCard({ rawJson }: { rawJson: string }) {
             {visual.nodes.map((node, idx) => (
               <div
                 key={`${node.label}_${idx}`}
-                className="rounded-2xl glass-surface border border-stone-300/80 dark:border-white/10 p-3.5 flex items-start gap-2.5"
+                className="rounded-2xl pure-black-surface border border-slate-200 dark:border-white/10 p-3.5 flex items-start gap-2.5"
               >
-                <span className="w-8 h-8 rounded-xl bg-[#B5924C]/12 dark:bg-[#D4B679]/14 border border-[#B5924C]/25 dark:border-[#D4B679]/25 flex items-center justify-center text-base shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-cyan-500/12 border border-cyan-400/25 flex items-center justify-center text-base shrink-0">
                   {node.icon || '📌'}
                 </span>
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-[#121417] dark:text-[#F3F2EE] leading-snug">
+                  <div className="text-[13px] font-semibold text-[#0F172A] dark:text-[#F4F7FB] leading-snug">
                     {node.label}
                   </div>
                   {node.detail && (
-                    <p className="text-xs text-[#575D69] dark:text-[#9CA3AF] mt-0.5 leading-relaxed m-0">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed m-0">
                       {node.detail}
                     </p>
                   )}
@@ -292,13 +292,13 @@ export function VisualExplanationCard({ rawJson }: { rawJson: string }) {
           {[visual.left, visual.right].map((side, idx) => (
             <div
               key={`${side.heading}_${idx}`}
-              className="rounded-2xl glass-surface border border-stone-300/80 dark:border-white/10 p-4 space-y-2.5"
+              className="rounded-2xl pure-black-surface border border-slate-200 dark:border-white/10 p-4 space-y-2.5"
             >
-              <div className="flex items-center gap-2.5 pb-2 border-b border-stone-300/70 dark:border-white/10">
-                <span className="w-8 h-8 rounded-xl bg-[#B5924C]/12 dark:bg-[#D4B679]/14 border border-[#B5924C]/25 dark:border-[#D4B679]/25 flex items-center justify-center text-base shrink-0">
+              <div className="flex items-center gap-2.5 pb-2 border-b border-slate-200 dark:border-white/10">
+                <span className="w-8 h-8 rounded-xl bg-cyan-500/12 border border-cyan-400/25 flex items-center justify-center text-base shrink-0">
                   {side.icon || (idx === 0 ? '🔹' : '🔸')}
                 </span>
-                <h5 className="text-[14px] font-semibold text-[#121417] dark:text-[#F3F2EE] leading-snug">
+                <h5 className="text-[14px] font-semibold text-[#0F172A] dark:text-[#F4F7FB] leading-snug">
                   {side.heading}
                 </h5>
               </div>
@@ -306,9 +306,9 @@ export function VisualExplanationCard({ rawJson }: { rawJson: string }) {
                 {side.points.map((pt, pIdx) => (
                   <li
                     key={pIdx}
-                    className="flex items-start gap-2 text-xs text-[#575D69] dark:text-[#9CA3AF] leading-relaxed"
+                    className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed"
                   >
-                    <span className="text-[#8C6D32] dark:text-[#D4B679] font-bold shrink-0">•</span>
+                    <span className="text-blue-600 dark:text-cyan-400 font-bold shrink-0">•</span>
                     <span>{pt}</span>
                   </li>
                 ))}

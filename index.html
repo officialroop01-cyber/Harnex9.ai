@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -17,14 +17,19 @@
         try {
           var saved = localStorage.getItem('novyx-theme');
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (!saved || saved === 'dark' || (saved === 'system' && prefersDark)) {
-            document.documentElement.classList.add('dark');
+          var shouldBeDark = !saved || saved === 'dark' || (saved === 'system' && prefersDark);
+          document.documentElement.classList.toggle('dark', shouldBeDark);
+          if (localStorage.getItem('harnex9-reduce-motion') === 'true') {
+            document.documentElement.classList.add('reduce-motion');
+          }
+          if (localStorage.getItem('harnex9-high-contrast') === 'true') {
+            document.documentElement.classList.add('high-contrast');
           }
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#F5F4F0] text-[#121417] dark:bg-[#0A0B0E] dark:text-[#F3F2EE] antialiased selection:bg-[#B5924C]/20 selection:text-[#121417] dark:selection:bg-[#D4B679]/25 dark:selection:text-[#F3F2EE]">
+  <body class="bg-[#F4F6FB] text-[#0F172A] dark:bg-[#050505] dark:text-[#F4F7FB] antialiased selection:bg-[#22D3EE]/25 selection:text-[#0F172A] dark:selection:bg-[#22D3EE]/30 dark:selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

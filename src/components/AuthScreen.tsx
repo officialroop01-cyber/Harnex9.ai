@@ -3,13 +3,15 @@ import {
   ArrowRight,
   Globe,
   Loader2,
-  Lock,
   Mail,
   Moon,
+  ShieldCheck,
   Sun,
   UserCheck,
 } from 'lucide-react';
 import { getLanguageDisplay } from '../lib/languages';
+import { AmbientParticles } from './AmbientParticles';
+import { HarnexOrb } from './HarnexOrb';
 import { NovyxMark } from './NovyxLogo';
 
 interface AuthScreenProps {
@@ -53,7 +55,7 @@ export function AuthScreen({
     setLocalError(null);
 
     if (!isNameValid) {
-      setLocalError('Please enter your Profile Name (at least 2 characters) to unlock Harnex9 AI.');
+      setLocalError('Please enter your Profile Name (at least 2 characters) to unlock HARNEX 9 AI.');
       return;
     }
     if (!isEmailValid) {
@@ -80,59 +82,61 @@ export function AuthScreen({
   return (
     <div
       data-neon-mood="daily"
-      className="min-h-[100dvh] flex flex-col bg-[#F5F4F0] dark:bg-[#0A0B0E] text-[#121417] dark:text-[#F3F2EE] adaptive-ambient-bg"
+      className="relative min-h-[100dvh] flex flex-col bg-[#F4F6FB] dark:bg-[#050505] text-[#0F172A] dark:text-[#F4F7FB] adaptive-ambient-bg overflow-x-hidden"
     >
-      <header className="flex items-center justify-between gap-4 px-5 sm:px-8 h-16 border-b border-stone-300/70 dark:border-white/10 glass-surface shrink-0">
+      <AmbientParticles />
+
+      <header className="relative z-10 flex items-center justify-between gap-4 px-5 sm:px-8 h-16 border-b border-slate-200/80 dark:border-white/[0.08] glass-surface shrink-0">
         <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-          <NovyxMark className="w-6 h-6" />
-          <span className="font-display text-lg font-semibold tracking-tight">Harnex9 AI</span>
+          <NovyxMark className="w-7 h-7" />
+          <span className="font-display text-lg font-semibold tracking-tight">HARNEX 9 AI</span>
         </div>
 
         <button
           type="button"
           onClick={onToggleTheme}
-          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl glass-surface border border-stone-300/80 dark:border-white/12 text-[#575D69] dark:text-[#D4B679] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 transition-colors cursor-pointer"
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to pure black dark mode'}
+          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl glass-surface border border-slate-200 dark:border-white/10 text-slate-600 dark:text-cyan-400 hover:border-cyan-500/45 transition-colors cursor-pointer"
         >
           {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-5 py-8">
-        <div className="w-full max-w-[510px] space-y-6">
-          <div className="space-y-2.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl glass-surface border border-[#B5924C]/40 dark:border-[#D4B679]/35 text-[11px] font-semibold uppercase tracking-wider text-[#8C6D32] dark:text-[#D4B679]">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Profile Required · Direct Access Without Password</span>
+      <main className="relative z-10 flex-1 flex items-center justify-center px-5 py-8">
+        <div className="w-full max-w-[520px] space-y-6 hx-msg-enter">
+          <div className="text-center space-y-3">
+            <HarnexOrb size="sm" isActive={loading} />
+            <div className="text-xs font-medium tracking-[0.18em] uppercase text-blue-600 dark:text-cyan-400">
+              HARNEX 9 AI · Direct Profile Access
             </div>
-
             <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance gemini-gradient-text leading-tight">
               Think Beyond. Learn Beyond. Become More.
             </h1>
-            <p className="text-[14px] sm:text-[15px] leading-relaxed text-[#575D69] dark:text-[#9CA3AF]">
-              Enter your Profile Name and Email—no password or verification code needed—to unlock Harnex9 AI, Live Voice Talk, and family companions.
+            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+              Enter your Profile Name and Email—no password needed—to unlock HARNEX 9 AI, Live Voice Talk, and family companions.
             </p>
           </div>
 
           <form
             onSubmit={(e) => void handleSubmit(e)}
-            className="rounded-3xl glass-panel border border-stone-300/80 dark:border-white/12 p-6 sm:p-7 space-y-5"
+            className="rounded-3xl glass-panel border border-slate-200 dark:border-white/10 p-6 sm:p-7 space-y-5"
           >
             {/* Live Profile Identity Preview */}
-            <div className="flex items-center gap-3.5 p-3.5 rounded-2xl glass-surface border border-stone-300/75 dark:border-white/10">
+            <div className="flex items-center gap-3.5 p-3.5 rounded-2xl pure-black-surface border border-slate-200 dark:border-white/10">
               <div className="w-11 h-11 rounded-full gloss-button text-white flex items-center justify-center text-base font-semibold shrink-0">
                 {(trimmedName || trimmedEmail || 'H').slice(0, 1).toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-semibold text-[#121417] dark:text-[#F3F2EE] truncate">
+                <div className="text-sm font-semibold text-[#0F172A] dark:text-[#F4F7FB] truncate">
                   {trimmedName || 'Your Profile Name'}
                 </div>
-                <div className="text-xs text-[#575D69] dark:text-[#9CA3AF] truncate">
+                <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {trimmedEmail || 'your.email@example.com'}
                 </div>
               </div>
-              <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#B5924C]/12 text-[#7A5D28] dark:bg-[#D4B679]/14 dark:text-[#D4B679] border border-[#B5924C]/35 dark:border-[#D4B679]/30 shrink-0">
-                {canEnter ? 'Ready' : 'Required'}
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-cyan-400 shrink-0 whitespace-nowrap">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>{canEnter ? 'Ready' : 'Required'}</span>
               </span>
             </div>
 
@@ -146,13 +150,13 @@ export function AuthScreen({
             <div className="space-y-1.5">
               <label
                 htmlFor="profile-name-input"
-                className="flex items-center justify-between text-xs font-semibold text-[#121417] dark:text-[#F3F2EE]"
+                className="flex items-center justify-between text-xs font-semibold text-[#0F172A] dark:text-[#F4F7FB]"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <UserCheck className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
+                  <UserCheck className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
                   <span>Profile Name *</span>
                 </span>
-                <span className="text-[11px] font-normal text-[#575D69] dark:text-[#9CA3AF]">
+                <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                   Minimum 2 characters
                 </span>
               </label>
@@ -166,7 +170,7 @@ export function AuthScreen({
                 value={profileName}
                 onChange={(e) => setProfileName(e.target.value)}
                 placeholder="Enter your profile name (e.g., Harroop Singh)"
-                className="w-full min-h-[48px] px-4 rounded-2xl text-sm glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] placeholder:text-[#787F8C] dark:placeholder:text-[#717886] focus:outline-none focus:border-[#8C6D32] dark:focus:border-[#D4B679]"
+                className="w-full min-h-[48px] px-4 rounded-2xl text-sm pure-black-surface border border-slate-200 dark:border-white/10 text-[#0F172A] dark:text-[#F4F7FB] placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/70 focus:shadow-[0_0_24px_-8px_rgba(34,211,238,0.45)] transition-all"
               />
             </div>
 
@@ -174,13 +178,13 @@ export function AuthScreen({
             <div className="space-y-1.5">
               <label
                 htmlFor="profile-email-input"
-                className="flex items-center justify-between text-xs font-semibold text-[#121417] dark:text-[#F3F2EE]"
+                className="flex items-center justify-between text-xs font-semibold text-[#0F172A] dark:text-[#F4F7FB]"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
+                  <Mail className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
                   <span>Email Address *</span>
                 </span>
-                <span className="text-[11px] font-normal text-[#575D69] dark:text-[#9CA3AF]">
+                <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                   No password required
                 </span>
               </label>
@@ -193,7 +197,7 @@ export function AuthScreen({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full min-h-[48px] px-4 rounded-2xl text-sm glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] placeholder:text-[#787F8C] dark:placeholder:text-[#717886] focus:outline-none focus:border-[#8C6D32] dark:focus:border-[#D4B679]"
+                className="w-full min-h-[48px] px-4 rounded-2xl text-sm pure-black-surface border border-slate-200 dark:border-white/10 text-[#0F172A] dark:text-[#F4F7FB] placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/70 focus:shadow-[0_0_24px_-8px_rgba(34,211,238,0.45)] transition-all"
               />
             </div>
 
@@ -201,7 +205,7 @@ export function AuthScreen({
             <div className="space-y-2">
               <label
                 htmlFor="profile-bio-input"
-                className="block text-xs font-semibold text-[#575D69] dark:text-[#9CA3AF]"
+                className="block text-xs font-semibold text-slate-600 dark:text-slate-300"
               >
                 About You / Role (Optional)
               </label>
@@ -212,7 +216,7 @@ export function AuthScreen({
                 value={profileBio}
                 onChange={(e) => setProfileBio(e.target.value)}
                 placeholder="e.g., Business Founder, Student, or Family Member"
-                className="w-full min-h-[44px] px-4 rounded-2xl text-sm glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] placeholder:text-[#787F8C] dark:placeholder:text-[#717886] focus:outline-none focus:border-[#8C6D32] dark:focus:border-[#D4B679]"
+                className="w-full min-h-[44px] px-4 rounded-2xl text-sm pure-black-surface border border-slate-200 dark:border-white/10 text-[#0F172A] dark:text-[#F4F7FB] placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-cyan-400/70 transition-all"
               />
               <div className="flex flex-wrap gap-1.5">
                 {ROLE_PRESETS.map((preset) => (
@@ -220,10 +224,10 @@ export function AuthScreen({
                     key={preset}
                     type="button"
                     onClick={() => setProfileBio(preset)}
-                    className={`min-h-[30px] px-2.5 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${
+                    className={`min-h-[32px] px-3 rounded-xl text-xs font-medium border transition-all cursor-pointer whitespace-nowrap ${
                       profileBio === preset
-                        ? 'bg-[#B5924C]/14 text-[#7A5D28] dark:bg-[#D4B679]/16 dark:text-[#D4B679] border-[#B5924C]/45 dark:border-[#D4B679]/40'
-                        : 'glass-surface border-stone-300/75 dark:border-white/10 text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE]'
+                        ? 'bg-cyan-500/12 text-blue-700 dark:text-cyan-300 border-cyan-500/50 neon-active-card'
+                        : 'pure-black-surface border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:border-cyan-400/35 hover:text-[#0F172A] dark:hover:text-white'
                     }`}
                   >
                     {preset}
@@ -234,17 +238,17 @@ export function AuthScreen({
 
             {/* Preferred Language */}
             <div className="flex items-center justify-between gap-3 pt-1">
-              <div className="flex items-center gap-2 text-xs text-[#575D69] dark:text-[#9CA3AF]">
-                <Globe className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
-                <span>Preferred Language:</span>
-                <span className="font-semibold text-[#121417] dark:text-[#F3F2EE]">
+              <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
+                <span>Language:</span>
+                <span className="font-semibold text-[#0F172A] dark:text-[#F4F7FB]">
                   {langMeta.name}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={onOpenLanguagePicker}
-                className="min-h-[34px] px-3 rounded-lg text-xs font-semibold glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 cursor-pointer"
+                className="min-h-[36px] px-3.5 rounded-xl text-xs font-semibold pure-black-surface border border-slate-200 dark:border-white/10 text-[#0F172A] dark:text-[#F4F7FB] hover:border-cyan-400/45 transition-colors cursor-pointer whitespace-nowrap"
               >
                 Change
               </button>
@@ -253,7 +257,7 @@ export function AuthScreen({
             <button
               type="submit"
               disabled={loading || !canEnter}
-              className="w-full min-h-[48px] px-5 rounded-2xl gloss-button text-white text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full min-h-[48px] px-5 rounded-2xl gloss-button text-white text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <>
@@ -262,25 +266,15 @@ export function AuthScreen({
                 </>
               ) : (
                 <>
-                  <span>Save Profile &amp; Enter Harnex9 AI</span>
+                  <span>Enter HARNEX 9 AI</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
 
-            <div className="pt-4 border-t border-stone-300/70 dark:border-white/10 space-y-2 text-xs text-[#575D69] dark:text-[#9CA3AF]">
-              <div className="flex items-center justify-between gap-4">
-                <span>Family Voice Companions</span>
-                <span className="text-[#121417] dark:text-[#F3F2EE] font-medium text-right">
-                  Papa · Mumma · Big Brother · Big Sister
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <span>Profile Management</span>
-                <span className="text-[#121417] dark:text-[#F3F2EE] font-medium text-right">
-                  Edit Name, Email &amp; Bio anytime in Settings
-                </span>
-              </div>
+            <div className="pt-3.5 border-t border-slate-200 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span>Papa · Mumma · Big Brother · Big Sister</span>
+              <span>Edit anytime in Settings</span>
             </div>
           </form>
         </div>

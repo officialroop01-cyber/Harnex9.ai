@@ -22,14 +22,18 @@ export class ErrorBoundary extends React.Component<
   }
 
   override componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error('Harnex9 AI ErrorBoundary caught error:', error, info);
+    console.error('HARNEX 9 AI ErrorBoundary caught error:', error, info);
   }
 
   override render() {
     if (this.state.hasError) {
       let friendly = this.state.message;
       try {
-        const parsed = JSON.parse(this.state.message) as { error?: string; operationType?: string; path?: string };
+        const parsed = JSON.parse(this.state.message) as {
+          error?: string;
+          operationType?: string;
+          path?: string;
+        };
         if (parsed.error) {
           friendly = `Database access notice (${parsed.operationType || 'operation'}): ${parsed.error}`;
         }
@@ -38,12 +42,12 @@ export class ErrorBoundary extends React.Component<
       }
 
       return (
-        <div className="min-h-[100dvh] flex items-center justify-center bg-[#F5F4F0] dark:bg-[#0A0B0E] adaptive-ambient-bg p-6">
-          <div className="max-w-md w-full rounded-3xl border border-stone-300/80 dark:border-white/12 glass-panel p-6 space-y-4">
-            <h2 className="text-lg font-semibold text-[#121417] dark:text-[#F3F2EE]">
+        <div className="min-h-[100dvh] flex items-center justify-center bg-[#F4F6FB] dark:bg-[#050505] adaptive-ambient-bg p-6">
+          <div className="max-w-md w-full rounded-3xl border border-slate-200 dark:border-white/12 bg-white dark:bg-[#08090D] shadow-2xl p-6 space-y-4">
+            <h2 className="text-lg font-semibold text-[#0F172A] dark:text-[#F4F7FB]">
               Something went wrong
             </h2>
-            <p className="text-sm text-[#575D69] dark:text-[#9CA3AF] break-words">
+            <p className="text-sm text-slate-600 dark:text-slate-400 break-words">
               {friendly}
             </p>
             <button
