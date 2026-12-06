@@ -131,6 +131,8 @@ export interface ValidatedChatRequest {
   familyCharacter: FamilyCharacterId;
   memories: string[];
   workspaceContext?: string;
+  userName?: string;
+  userBio?: string;
   attachments: IncomingAttachment[];
 }
 

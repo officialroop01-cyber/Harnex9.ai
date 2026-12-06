@@ -101,16 +101,16 @@ export function PlansSection({
   return (
     <div className="space-y-8">
       {/* Header & Philosophy */}
-      <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#253238] bg-[#F1F5F9] dark:bg-[#0B1114] p-5 space-y-4">
+      <div className="rounded-2xl border border-stone-300/80 dark:border-white/12 glass-panel p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#8C6D32] dark:text-[#D4B679]">
               The Third Perspective · Augmented Human Potential
             </div>
-            <h3 className="text-xl sm:text-2xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-semibold text-[#121417] dark:text-[#F3F2EE] tracking-tight">
               Choose &amp; Set Your Membership Plan
             </h3>
-            <p className="text-xs sm:text-sm text-[#475569] dark:text-[#CBD5E1] max-w-2xl">
+            <p className="text-xs sm:text-sm text-[#575D69] dark:text-[#9CA3AF] max-w-2xl">
               Human Intelligence + Artificial Intelligence = Augmented Human Potential. Intelligence should be accessible to everyone, growing deeper across Learn, Think, and Create.
             </p>
           </div>
@@ -120,15 +120,15 @@ export function PlansSection({
             <div
               role="group"
               aria-label="Billing cycle"
-              className="inline-flex items-center p-1 rounded-xl bg-white dark:bg-[#131B1F] border border-[#E2E8F0] dark:border-[#253238]"
+              className="inline-flex items-center p-1 rounded-xl glass-surface border border-stone-300/80 dark:border-white/10"
             >
               <button
                 type="button"
                 onClick={() => setBillingCycle('monthly')}
-                className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   billingCycle === 'monthly'
-                    ? 'bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#042F2E]'
-                    : 'text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                    ? 'gloss-button text-white'
+                    : 'text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE]'
                 }`}
               >
                 Monthly
@@ -136,10 +136,10 @@ export function PlansSection({
               <button
                 type="button"
                 onClick={() => setBillingCycle('annual')}
-                className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   billingCycle === 'annual'
-                    ? 'bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#042F2E]'
-                    : 'text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9]'
+                    ? 'gloss-button text-white'
+                    : 'text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE]'
                 }`}
               >
                 Annual · Save ~17%
@@ -149,15 +149,15 @@ export function PlansSection({
             <div
               role="group"
               aria-label="Currency"
-              className="inline-flex items-center p-1 rounded-xl bg-white dark:bg-[#131B1F] border border-[#E2E8F0] dark:border-[#253238]"
+              className="inline-flex items-center p-1 rounded-xl glass-surface border border-stone-300/80 dark:border-white/10"
             >
               <button
                 type="button"
                 onClick={() => setCurrency('INR')}
-                className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   currency === 'INR'
-                    ? 'bg-[#E6F7F5] text-[#0F514C] dark:bg-[#133A38] dark:text-[#CCFBF1]'
-                    : 'text-[#475569] dark:text-[#CBD5E1]'
+                    ? 'gloss-button text-white'
+                    : 'text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE]'
                 }`}
               >
                 ₹ INR
@@ -165,10 +165,10 @@ export function PlansSection({
               <button
                 type="button"
                 onClick={() => setCurrency('CAD')}
-                className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   currency === 'CAD'
-                    ? 'bg-[#E6F7F5] text-[#0F514C] dark:bg-[#133A38] dark:text-[#CCFBF1]'
-                    : 'text-[#475569] dark:text-[#CBD5E1]'
+                    ? 'gloss-button text-white'
+                    : 'text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE]'
                 }`}
               >
                 $ CAD
@@ -178,12 +178,12 @@ export function PlansSection({
         </div>
 
         {/* Active Plan Bar */}
-        <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#253238] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="pt-3 border-t border-stone-300/70 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF] shrink-0" />
-            <div className="text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5F9]">
+            <ShieldCheck className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679] shrink-0" />
+            <div className="text-xs sm:text-sm text-[#121417] dark:text-[#F3F2EE]">
               <span className="font-semibold">Active Plan: {activePlanMeta.name}</span>
-              <span className="text-[#475569] dark:text-[#CBD5E1]">
+              <span className="text-[#575D69] dark:text-[#9CA3AF]">
                 {' '}
                 · {currentBillingCycle === 'annual' ? 'Annual' : 'Monthly'} ·{' '}
                 {activePlanMeta.dimensionNumber}. {activePlanMeta.dimensionTitle} ·{' '}
@@ -191,7 +191,7 @@ export function PlansSection({
               </span>
             </div>
           </div>
-          <div className="text-xs font-mono tabular-nums text-[#475569] dark:text-[#CBD5E1]">
+          <div className="text-xs font-mono tabular-nums text-[#575D69] dark:text-[#9CA3AF]">
             {activePlanMeta.creditAllowance.dailyStandardChats} chats ·{' '}
             {activePlanMeta.creditAllowance.voiceMinutesDaily} voice
           </div>
@@ -210,28 +210,28 @@ export function PlansSection({
           return (
             <div
               key={plan.id}
-              className={`rounded-2xl border p-5 flex flex-col justify-between gap-5 transition-colors ${
+              className={`rounded-2xl border p-5 flex flex-col justify-between gap-5 transition-all ${
                 isCurrent
-                  ? 'border-[#0F766E] dark:border-[#2DD4BF] bg-[#F0FDFA] dark:bg-[#102A29]'
+                  ? 'border-[#B5924C]/65 dark:border-[#D4B679]/55 bg-[#B5924C]/10 dark:bg-[#D4B679]/12 neon-active-card'
                   : isRecommended
-                    ? 'border-[#0F766E]/60 dark:border-[#2DD4BF]/60 bg-white dark:bg-[#131B1F]'
-                    : 'border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F]'
+                    ? 'border-[#B5924C]/40 dark:border-[#D4B679]/35 glass-panel'
+                    : 'border-stone-300/80 dark:border-white/12 glass-surface'
               }`}
             >
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#575D69] dark:text-[#9CA3AF]">
                       {plan.levelLabel}
                     </div>
-                    <h4 className="text-xl font-semibold text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
+                    <h4 className="text-xl font-semibold text-[#121417] dark:text-[#F3F2EE] mt-0.5">
                       {plan.name}
                     </h4>
-                    <p className="text-xs text-[#0F766E] dark:text-[#2DD4BF] font-medium">
+                    <p className="text-xs text-[#8C6D32] dark:text-[#D4B679] font-medium">
                       {plan.tagline}
                     </p>
                   </div>
-                  <div className="text-right text-[11px] font-semibold text-[#64748B] dark:text-[#94A3B8]">
+                  <div className="text-right text-[11px] font-semibold text-[#8C6D32] dark:text-[#D4B679]">
                     {isCurrent
                       ? 'Active Plan'
                       : isRecommended
@@ -241,12 +241,12 @@ export function PlansSection({
                 </div>
 
                 {/* Price */}
-                <div className="pb-4 border-b border-[#E2E8F0] dark:border-[#253238]">
+                <div className="pb-4 border-b border-stone-300/70 dark:border-white/10">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl font-semibold font-mono tabular-nums text-[#0F172A] dark:text-[#F1F5F9]">
+                    <span className="text-3xl font-semibold font-mono tabular-nums text-[#121417] dark:text-[#F3F2EE]">
                       {formattedPrice}
                     </span>
-                    <span className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    <span className="text-xs text-[#575D69] dark:text-[#9CA3AF]">
                       {plan.pricing[currency][billingCycle] === 0
                         ? 'forever'
                         : billingCycle === 'annual'
@@ -255,38 +255,38 @@ export function PlansSection({
                     </span>
                   </div>
                   {billingCycle === 'annual' && plan.pricing[currency].monthly > 0 && (
-                    <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8] mt-1 font-mono tabular-nums">
+                    <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF] mt-1 font-mono tabular-nums">
                       Regularly {monthlyCompare}/mo · Save ~17% annually
                     </div>
                   )}
-                  <p className="text-xs text-[#475569] dark:text-[#CBD5E1] mt-2">
+                  <p className="text-xs text-[#575D69] dark:text-[#9CA3AF] mt-2">
                     {plan.idealFor}
                   </p>
                 </div>
 
                 {/* Quick Credit Allowance Strip */}
-                <div className="grid grid-cols-2 gap-2 text-xs rounded-xl bg-[#F8FAFC] dark:bg-[#0B1114] border border-[#E2E8F0] dark:border-[#253238] p-3">
+                <div className="grid grid-cols-2 gap-2 text-xs rounded-xl glass-surface border border-stone-300/75 dark:border-white/10 p-3">
                   <div>
-                    <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Daily Chats</div>
-                    <div className="font-semibold font-mono tabular-nums text-[#0F172A] dark:text-[#F1F5F9]">
+                    <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF]">Daily Chats</div>
+                    <div className="font-semibold font-mono tabular-nums text-[#121417] dark:text-[#F3F2EE]">
                       {plan.creditAllowance.dailyStandardChats}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Deep Reasoning</div>
-                    <div className="font-semibold font-mono tabular-nums text-[#0F172A] dark:text-[#F1F5F9]">
+                    <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF]">Deep Reasoning</div>
+                    <div className="font-semibold font-mono tabular-nums text-[#121417] dark:text-[#F3F2EE]">
                       {plan.creditAllowance.deepReasoningCredits}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Live Voice</div>
-                    <div className="font-semibold font-mono tabular-nums text-[#0F172A] dark:text-[#F1F5F9]">
+                    <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF]">Live Voice</div>
+                    <div className="font-semibold font-mono tabular-nums text-[#121417] dark:text-[#F3F2EE]">
                       {plan.creditAllowance.voiceMinutesDaily}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">Family Profiles</div>
-                    <div className="font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+                    <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF]">Family Profiles</div>
+                    <div className="font-semibold text-[#121417] dark:text-[#F3F2EE]">
                       {plan.creditAllowance.familyProfiles}
                     </div>
                   </div>
@@ -297,9 +297,9 @@ export function PlansSection({
                   {plan.features.map((feat) => (
                     <li
                       key={feat}
-                      className="flex items-start gap-2 text-xs text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed"
+                      className="flex items-start gap-2 text-xs text-[#121417] dark:text-[#F3F2EE] leading-relaxed"
                     >
-                      <Check className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF] shrink-0 mt-0.5" />
+                      <Check className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679] shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -310,12 +310,12 @@ export function PlansSection({
                 type="button"
                 disabled={isCurrent || savingTier === plan.id}
                 onClick={() => void handleApplyPlan(plan.id)}
-                className={`w-full min-h-[44px] px-4 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                className={`w-full min-h-[44px] px-4 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   isCurrent
-                    ? 'bg-[#E6F7F5] text-[#0F514C] dark:bg-[#133A38] dark:text-[#CCFBF1] cursor-default'
+                    ? 'bg-[#B5924C]/12 text-[#7A5D28] dark:bg-[#D4B679]/14 dark:text-[#D4B679] border border-[#B5924C]/35 dark:border-[#D4B679]/30 cursor-default'
                     : isRecommended
-                      ? 'bg-[#0F766E] hover:bg-[#115E59] text-white dark:bg-[#2DD4BF] dark:hover:bg-[#5EEAD4] dark:text-[#042F2E]'
-                      : 'bg-[#F1F5F9] hover:bg-[#E2E8F0] dark:bg-[#1A2429] dark:hover:bg-[#253238] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E2E8F0] dark:border-[#253238]'
+                      ? 'gloss-button text-white'
+                      : 'glass-surface hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 text-[#121417] dark:text-[#F3F2EE] border border-stone-300/80 dark:border-white/12'
                 }`}
               >
                 {savingTier === plan.id
@@ -334,8 +334,8 @@ export function PlansSection({
       {/* 3 Dimensions: Learn -> Think -> Create */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-          <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+          <Layers className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679]" />
+          <h4 className="text-sm font-semibold text-[#121417] dark:text-[#F3F2EE]">
             Three Dimensions of Intelligence · Learn → Think → Create
           </h4>
         </div>
@@ -343,15 +343,15 @@ export function PlansSection({
           {THREE_DIMENSIONS.map((dim) => (
             <div
               key={dim.number}
-              className="rounded-2xl border border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F] p-4 space-y-1.5"
+              className="rounded-2xl border border-stone-300/80 dark:border-white/12 glass-surface p-4 space-y-1.5"
             >
-              <div className="text-xs font-mono font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              <div className="text-xs font-mono font-semibold text-[#8C6D32] dark:text-[#D4B679]">
                 {dim.number}. {dim.title.toUpperCase()}
               </div>
-              <div className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+              <div className="text-xs font-semibold text-[#121417] dark:text-[#F3F2EE]">
                 {dim.planName}
               </div>
-              <p className="text-xs text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
+              <p className="text-xs text-[#575D69] dark:text-[#9CA3AF] leading-relaxed">
                 {dim.description}
               </p>
             </div>
@@ -362,15 +362,15 @@ export function PlansSection({
       {/* Transparent Credit Allowances Table */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-          <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+          <Sparkles className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679]" />
+          <h4 className="text-sm font-semibold text-[#121417] dark:text-[#F3F2EE]">
             Intelligent Credit System &amp; Transparent Allowances
           </h4>
         </div>
-        <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F]">
+        <div className="overflow-x-auto rounded-2xl border border-stone-300/80 dark:border-white/12 glass-panel">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E2E8F0] dark:border-[#253238] bg-[#F8FAFC] dark:bg-[#0B1114] text-[#475569] dark:text-[#CBD5E1]">
+              <tr className="border-b border-stone-300/70 dark:border-white/10 glass-surface text-[#575D69] dark:text-[#9CA3AF]">
                 <th className="py-2.5 px-3.5 font-semibold">Tier</th>
                 <th className="py-2.5 px-3.5 font-semibold">Standard Chats</th>
                 <th className="py-2.5 px-3.5 font-semibold">Deep Reasoning</th>
@@ -379,9 +379,9 @@ export function PlansSection({
                 <th className="py-2.5 px-3.5 font-semibold">Profiles</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]/70 dark:divide-[#253238]">
+            <tbody className="divide-y divide-stone-300/50 dark:divide-white/10">
               {PLAN_CATALOG.map((p) => (
-                <tr key={p.id} className="text-[#0F172A] dark:text-[#F1F5F9]">
+                <tr key={p.id} className="text-[#121417] dark:text-[#F3F2EE]">
                   <td className="py-2.5 px-3.5 font-semibold whitespace-nowrap">{p.name}</td>
                   <td className="py-2.5 px-3.5 font-mono tabular-nums whitespace-nowrap">
                     {p.creditAllowance.dailyStandardChats}
@@ -406,8 +406,8 @@ export function PlansSection({
       {/* 4 Ecosystem Opportunities */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-          <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+          <Users className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679]" />
+          <h4 className="text-sm font-semibold text-[#121417] dark:text-[#F3F2EE]">
             Membership Ecosystem Opportunities
           </h4>
         </div>
@@ -417,16 +417,16 @@ export function PlansSection({
             return (
               <div
                 key={prog.id}
-                className="rounded-2xl border border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F] p-4 flex items-start gap-3"
+                className="rounded-2xl border border-stone-300/80 dark:border-white/12 glass-surface p-4 flex items-start gap-3"
               >
-                <div className="w-9 h-9 rounded-xl bg-[#E6F7F5] dark:bg-[#133A38] text-[#0F766E] dark:text-[#2DD4BF] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#B5924C]/12 dark:bg-[#D4B679]/14 border border-[#B5924C]/25 dark:border-[#D4B679]/25 text-[#8C6D32] dark:text-[#D4B679] flex items-center justify-center shrink-0">
                   <Icon className="w-4 h-4" />
                 </div>
                 <div className="space-y-0.5 min-w-0">
-                  <div className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
-                    {prog.title} · <span className="font-normal text-[#475569] dark:text-[#CBD5E1]">{prog.subtitle}</span>
+                  <div className="text-xs font-semibold text-[#121417] dark:text-[#F3F2EE]">
+                    {prog.title} · <span className="font-normal text-[#575D69] dark:text-[#9CA3AF]">{prog.subtitle}</span>
                   </div>
-                  <p className="text-xs text-[#475569] dark:text-[#CBD5E1] leading-relaxed">
+                  <p className="text-xs text-[#575D69] dark:text-[#9CA3AF] leading-relaxed">
                     {prog.detail}
                   </p>
                 </div>
@@ -437,11 +437,11 @@ export function PlansSection({
       </section>
 
       {/* Interactive 10,000-Subscriber Revenue Simulator */}
-      <section className="rounded-2xl border border-[#E2E8F0] dark:border-[#253238] bg-[#F8FAFC] dark:bg-[#0B1114] p-5 space-y-4">
+      <section className="rounded-2xl border border-stone-300/80 dark:border-white/12 glass-panel p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-            <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+            <TrendingUp className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679]" />
+            <h4 className="text-sm font-semibold text-[#121417] dark:text-[#F3F2EE]">
               10,000-Subscriber Revenue Simulator
             </h4>
           </div>
@@ -452,7 +452,7 @@ export function PlansSection({
                 setEssentialPct(60);
                 setAdvancedPct(30);
               }}
-              className="min-h-[32px] px-2.5 rounded-lg text-[11px] font-medium border border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F] text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer"
+              className="min-h-[32px] px-2.5 rounded-lg text-[11px] font-medium border border-stone-300/80 dark:border-white/12 glass-surface text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE] cursor-pointer"
             >
               Baseline 60/30/10
             </button>
@@ -462,7 +462,7 @@ export function PlansSection({
                 setEssentialPct(45);
                 setAdvancedPct(40);
               }}
-              className="min-h-[32px] px-2.5 rounded-lg text-[11px] font-medium border border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F] text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer"
+              className="min-h-[32px] px-2.5 rounded-lg text-[11px] font-medium border border-stone-300/80 dark:border-white/12 glass-surface text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE] cursor-pointer"
             >
               Growth 45/40/15
             </button>
@@ -472,7 +472,7 @@ export function PlansSection({
                 setEssentialPct(30);
                 setAdvancedPct(45);
               }}
-              className="min-h-[32px] px-2.5 rounded-lg text-[11px] font-medium border border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F] text-[#475569] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-[#F1F5F9] cursor-pointer"
+              className="min-h-[32px] px-2.5 rounded-lg text-[11px] font-medium border border-stone-300/80 dark:border-white/12 glass-surface text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE] cursor-pointer"
             >
               Executive 30/45/25
             </button>
@@ -482,8 +482,8 @@ export function PlansSection({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Essential</span>
-              <span className="font-mono tabular-nums text-[#475569] dark:text-[#CBD5E1]">
+              <span className="font-medium text-[#121417] dark:text-[#F3F2EE]">Essential</span>
+              <span className="font-mono tabular-nums text-[#575D69] dark:text-[#9CA3AF]">
                 {essentialPct}% ({simulatorTotals.essSubs.toLocaleString()})
               </span>
             </div>
@@ -494,14 +494,14 @@ export function PlansSection({
               value={essentialPct}
               onChange={(e) => handleEssentialSlide(Number(e.target.value))}
               aria-label="Essential subscriber percentage"
-              className="w-full accent-[#0F766E] dark:accent-[#2DD4BF] cursor-pointer"
+              className="w-full accent-[#8C6D32] dark:accent-[#D4B679] cursor-pointer"
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Advanced</span>
-              <span className="font-mono tabular-nums text-[#475569] dark:text-[#CBD5E1]">
+              <span className="font-medium text-[#121417] dark:text-[#F3F2EE]">Advanced</span>
+              <span className="font-mono tabular-nums text-[#575D69] dark:text-[#9CA3AF]">
                 {advancedPct}% ({simulatorTotals.advSubs.toLocaleString()})
               </span>
             </div>
@@ -512,40 +512,40 @@ export function PlansSection({
               value={advancedPct}
               onChange={(e) => handleAdvancedSlide(Number(e.target.value))}
               aria-label="Advanced subscriber percentage"
-              className="w-full accent-[#0F766E] dark:accent-[#2DD4BF] cursor-pointer"
+              className="w-full accent-[#8C6D32] dark:accent-[#D4B679] cursor-pointer"
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">Elite (remainder)</span>
-              <span className="font-mono tabular-nums text-[#475569] dark:text-[#CBD5E1]">
+              <span className="font-medium text-[#121417] dark:text-[#F3F2EE]">Elite (remainder)</span>
+              <span className="font-mono tabular-nums text-[#575D69] dark:text-[#9CA3AF]">
                 {elitePct}% ({simulatorTotals.eliSubs.toLocaleString()})
               </span>
             </div>
-            <div className="h-2 rounded-full bg-[#E2E8F0] dark:bg-[#253238] overflow-hidden mt-2.5">
+            <div className="h-2 rounded-full bg-stone-300/60 dark:bg-white/10 overflow-hidden mt-2.5">
               <div
-                className="h-full bg-[#0F766E] dark:bg-[#2DD4BF] transition-all"
+                className="h-full bg-gradient-to-r from-[#8C6D32] to-[#D4B679] transition-all"
                 style={{ width: `${elitePct}%` }}
               />
             </div>
           </div>
         </div>
 
-        <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#253238] grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="rounded-xl bg-white dark:bg-[#131B1F] border border-[#E2E8F0] dark:border-[#253238] p-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+        <div className="pt-3 border-t border-stone-300/70 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="rounded-xl glass-surface border border-stone-300/80 dark:border-white/10 p-3.5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#575D69] dark:text-[#9CA3AF]">
               Monthly Gross Subscription Revenue
             </div>
-            <div className="text-2xl font-semibold font-mono tabular-nums text-[#0F172A] dark:text-[#F1F5F9] mt-0.5">
+            <div className="text-2xl font-semibold font-mono tabular-nums text-[#121417] dark:text-[#F3F2EE] mt-0.5">
               {formatCurrencyValue(simulatorTotals.monthlyRevenue, currency)}
             </div>
           </div>
-          <div className="rounded-xl bg-white dark:bg-[#131B1F] border border-[#E2E8F0] dark:border-[#253238] p-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#94A3B8]">
+          <div className="rounded-xl glass-surface border border-stone-300/80 dark:border-white/10 p-3.5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#575D69] dark:text-[#9CA3AF]">
               Annualised Gross Revenue (12 months)
             </div>
-            <div className="text-2xl font-semibold font-mono tabular-nums text-[#0F766E] dark:text-[#2DD4BF] mt-0.5">
+            <div className="text-2xl font-semibold font-mono tabular-nums text-[#8C6D32] dark:text-[#D4B679] mt-0.5">
               {formatCurrencyValue(simulatorTotals.annualRevenue, currency)}
             </div>
           </div>
@@ -555,8 +555,8 @@ export function PlansSection({
       {/* 3-Phase Launch Roadmap */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
-          <Compass className="w-4 h-4 text-[#0F766E] dark:text-[#2DD4BF]" />
-          <h4 className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+          <Compass className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679]" />
+          <h4 className="text-sm font-semibold text-[#121417] dark:text-[#F3F2EE]">
             Strategic Rollout Roadmap
           </h4>
         </div>
@@ -564,12 +564,12 @@ export function PlansSection({
           {LAUNCH_ROADMAP.map((stage) => (
             <div
               key={stage.phase}
-              className="rounded-2xl border border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F] p-4 space-y-2"
+              className="rounded-2xl border border-stone-300/80 dark:border-white/12 glass-surface p-4 space-y-2"
             >
-              <div className="text-xs font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              <div className="text-xs font-semibold text-[#8C6D32] dark:text-[#D4B679]">
                 {stage.phase}
               </div>
-              <ul className="space-y-1 text-xs text-[#475569] dark:text-[#CBD5E1]">
+              <ul className="space-y-1 text-xs text-[#575D69] dark:text-[#9CA3AF]">
                 {stage.items.map((item) => (
                   <li key={item} className="flex items-start gap-1.5">
                     <span aria-hidden="true">·</span>
@@ -583,11 +583,11 @@ export function PlansSection({
       </section>
 
       {/* Brand Principle Footer */}
-      <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#253238] bg-[#F1F5F9] dark:bg-[#0B1114] p-4 text-center space-y-1">
-        <div className="text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+      <div className="rounded-2xl border border-stone-300/80 dark:border-white/12 glass-surface p-4 text-center space-y-1">
+        <div className="text-xs font-semibold text-[#121417] dark:text-[#F3F2EE]">
           Think Beyond. Learn Beyond. Become More.
         </div>
-        <div className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+        <div className="text-[11px] text-[#575D69] dark:text-[#9CA3AF]">
           One Humanity. One Intelligence. Infinite Possibilities. · WSN · Wisdom | Strength | Nation
         </div>
       </div>

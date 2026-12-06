@@ -108,6 +108,9 @@ export interface MemoryRecord {
 export interface UserAccountRecord {
   uid: string;
   displayName: string;
+  email: string;
+  profileBio: string;
+  profileCompleted: boolean;
   photoURL: string;
   themePreference: ThemePreference;
   defaultMode: ChatMode;
@@ -132,3 +135,34 @@ export interface UsageStats {
   dailyTokens: number;
   dayKey: string;
 }
+
+export interface ProfileSubmissionSummary {
+  id: string;
+  eventType: 'login' | 'profile_update';
+  uid: string;
+  displayName: string;
+  email: string;
+  profileBio: string;
+  preferredLanguage: string;
+  targetEmail: string;
+  emailDelivered: boolean;
+  deliveryMethod: 'smtp' | 'resend' | 'stored_pending_mail_config';
+  createdAtMs: number;
+}
+
+export interface OwnerProfileDirectoryResponse {
+  ownerEmail: string;
+  mailConfigured: boolean;
+  profiles: Array<{
+    uid: string;
+    displayName: string;
+    email: string;
+    profileBio: string;
+    preferredLanguage: string;
+    totalRequests: number;
+    createdAtMs: number;
+    updatedAtMs: number;
+  }>;
+  submissions: ProfileSubmissionSummary[];
+}
+

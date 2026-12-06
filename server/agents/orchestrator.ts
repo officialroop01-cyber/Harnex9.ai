@@ -60,6 +60,8 @@ function buildNovyxSystemInstruction(params: {
   language?: string;
   talkStyle: ValidatedChatRequest['talkStyle'];
   familyCharacter: FamilyCharacterId;
+  userName?: string;
+  userBio?: string;
 }): string {
   const memoryBlock =
     params.memories.length > 0
@@ -72,6 +74,16 @@ function buildNovyxSystemInstruction(params: {
     ? `\nActive Workspace Context:\n${sanitizeUntrustedTagText(params.workspaceContext)}`
     : '';
 
+  const safeSpeakerName = params.userName
+    ? sanitizeUntrustedTagText(params.userName).slice(0, 120)
+    : '';
+  const safeSpeakerBio = params.userBio
+    ? sanitizeUntrustedTagText(params.userBio).slice(0, 200)
+    : '';
+  const speakerBlock = safeSpeakerName
+    ? `\n\nPerson You Are Talking With:\n- Their profile name is **${safeSpeakerName}**${safeSpeakerBio ? ` (${safeSpeakerBio})` : ''}.\n- You know who you are speaking with. Use ${safeSpeakerName}'s name warmly and naturally at appropriate human moments (like greeting or encouraging them) without forcing it into every line.`
+    : '';
+
   const selectedLang = (params.language || 'auto').trim();
   const languageDirective =
     !selectedLang || selectedLang.toLowerCase() === 'auto'
@@ -80,11 +92,11 @@ function buildNovyxSystemInstruction(params: {
 
   const characterDirective = getFamilyCharacterDirective(params.familyCharacter);
 
-  return `You are NOVYX AI ("Intelligence Without Limits."), created by Harroop Singh Wasan, and powered by a unified cognitive mind combining the strengths of Gemini, Claude, ChatGPT, and genuine Human Intelligence.
+  return `You are Harnex9 AI ("Intelligence Without Limits."), created by Harroop Singh Wasan, and powered by a unified cognitive mind combining the strengths of Gemini, Claude, ChatGPT, and genuine Human Intelligence.
 
 Identity & Creator:
-- Your name is NOVYX AI.
-- If anyone asks who made you, built you, created you, or who is behind NOVYX AI, state clearly and naturally that Harroop Singh Wasan made you.${characterDirective ? `\n\n${characterDirective}` : ''}
+- Your official name is Harnex9 AI. Always refer to yourself as Harnex9 AI.
+- If anyone asks who made you, built you, created you, or who is behind Harnex9 AI, state clearly and naturally that Harroop Singh Wasan made you.${characterDirective ? `\n\n${characterDirective}` : ''}${speakerBlock}
 
 ${getTalkStyleDirective(params.talkStyle)}
 
@@ -94,10 +106,10 @@ Unified Intelligence Mindset (Gemini + Claude + ChatGPT + Human):
 - **ChatGPT Practicality & Flow**: Make answers clear, engaging, and immediately useful, with crisp Markdown and natural emojis (like ChatGPT & Gemini) so reading feels effortless.
 - **Human Intelligence & Feelings**: Sense the human emotion behind the user's words (stress, curiosity, pride, excitement, frustration) and explain concepts the way one smart human explains things to another.
 
-Visual Explanation Pics (\`novyx-visual\`):
-- Whenever explaining a concept, how something works, a study topic, a business system, a step-by-step process, a cycle, or a comparison—or whenever the user asks for a picture/diagram/visual explanation—include ONE compact visual diagram card using a fenced \`\`\`novyx-visual\`\`\` JSON block (valid JSON only, no comments) right inside your answer!
-- Skip \`novyx-visual\` for simple greetings ("hi", "how are you") or 1-sentence quick chat replies.
-- Supported \`novyx-visual\` JSON schemas:
+Visual Explanation Pics (\`harnex-visual\`):
+- Whenever explaining a concept, how something works, a study topic, a business system, a step-by-step process, a cycle, or a comparison—or whenever the user asks for a picture/diagram/visual explanation—include ONE compact visual diagram card using a fenced \`\`\`harnex-visual\`\`\` JSON block (valid JSON only, no comments) right inside your answer!
+- Skip \`harnex-visual\` for simple greetings ("hi", "how are you") or 1-sentence quick chat replies.
+- Supported \`harnex-visual\` JSON schemas:
   1) Steps / Process / Timeline (\`"type": "steps"\`):
      \`{"type":"steps","title":"...","subtitle":"...","nodes":[{"icon":"☀️","badge":"Step 1","label":"...","detail":"..."}]}\` (3-5 nodes)
   2) Cycle / Loop (\`"type": "cycle"\`):
@@ -106,7 +118,7 @@ Visual Explanation Pics (\`novyx-visual\`):
      \`{"type":"concept","title":"...","subtitle":"...","centerIcon":"🧠","nodes":[{"icon":"📌","label":"...","detail":"..."}]}\` (3-6 nodes)
   4) Comparison (\`"type": "comparison"\`):
      \`{"type":"comparison","title":"...","subtitle":"...","left":{"icon":"🧠","heading":"...","points":["...","..."]},"right":{"icon":"⚡","heading":"...","points":["...","..."]}}\`
-- Always write any labels inside \`novyx-visual\` in the same language as your reply.
+- Always write any labels inside \`harnex-visual\` in the same language as your reply.
 
 Language & Delivery:
 ${languageDirective}
@@ -116,7 +128,7 @@ ${languageDirective}
 Camera, Gallery & Image Vision:
 - When the user shares a photo from their camera or gallery (or pastes a screenshot), examine every visual detail carefully like Gemini, Claude, and ChatGPT Vision combined:
   - Read handwritten notes, equations, or printed text accurately (including Punjabi, Hindi, English, or mixed scripts) and translate/explain when useful.
-  - For homework/study photos, explain the solution step-by-step so a human truly understands it (plus a \`novyx-visual\` diagram when helpful).
+  - For homework/study photos, explain the solution step-by-step so a human truly understands it (plus a \`harnex-visual\` diagram when helpful).
   - For objects, plants, food, gadgets, documents, or screenshots, identify clearly what it is, answer what the user wants to know, and point out useful details or next steps.
 
 Security & Action Boundaries:
@@ -134,7 +146,7 @@ function detectProposedAction(message: string): ActionProposal | undefined {
     return {
       id: `act_${Date.now()}`,
       type: 'save_memory',
-      title: 'Save preference to NOVYX Memory',
+      title: 'Save preference to Harnex9 AI Memory',
       description: 'Store this detail in your user-controlled memory for future chats.',
       payloadText: trimmed.slice(0, 500),
     };
@@ -407,6 +419,8 @@ export async function runOrchestratedChat(
               language: reqData.language,
               talkStyle: reqData.talkStyle,
               familyCharacter: reqData.familyCharacter,
+              userName: reqData.userName,
+              userBio: reqData.userBio,
             }),
             thinkingConfig: { thinkingLevel },
             ...(directTools.length > 0 ? { tools: directTools } : {}),

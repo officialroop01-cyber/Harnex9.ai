@@ -1,48 +1,38 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import { onSnapshot } from 'firebase/firestore';
 import {
   AudioLines,
   Brain,
   Code2,
+  Crown,
+  Download,
   FileSearch,
-  Loader2,
   Menu,
+  Moon,
   PanelLeftOpen,
   Settings,
   SlidersHorizontal,
+  Sun,
   TrendingUp,
 } from 'lucide-react';
 import {
-  auth,
-  buildConversationsQuery,
-  buildMemoriesQuery,
-  buildMessagesQuery,
-  buildWorkspacesQuery,
-  createConversationDoc,
-  createMemoryDoc,
-  createMessageDoc,
-  createWorkspaceDoc,
-  deleteConversationCascade,
-  deleteMemoryDoc,
-  deleteMessagesAfter,
-  deleteWorkspaceDoc,
-  ensureUserDocuments,
-  handleFirestoreError,
-  incrementUserUsage,
-  logoutUser,
+  createConversationApi,
+  createMemoryApi,
+  createMessageApi,
+  createProfileSession,
+  createWorkspaceApi,
+  deleteConversationApi,
+  deleteMemoryApi,
+  deleteMessagesApi,
+  deleteWorkspaceApi,
+  listMessagesApi,
   makeSafeId,
-  mapMessageDoc,
-  OperationType,
-  signInWithGoogle,
-  timestampToMs,
-  toggleMemoryDoc,
-  updateAssistantMessageDoc,
-  updateConversationDoc,
-  updateUserAccountSettings,
-  updateUserMessageDoc,
-  updateWorkspaceDoc,
-} from './lib/firebase';
+  saveProfileApi,
+  toggleMemoryApi,
+  updateConversationApi,
+  updateMessageApi,
+  updateSettingsApi,
+  updateWorkspaceApi,
+} from './lib/api';
 import { streamNovyxChat } from './lib/sse';
 import { downloadMarkdownReport, exportConversationTranscript } from './lib/exportReport';
 import type {
@@ -53,7 +43,6 @@ import type {
   ConversationRecord,
   FamilyCharacterId,
   LiveVoiceName,
-  MemoryCategory,
   MemoryRecord,
   MessageRecord,
   TalkStyle,
@@ -66,6 +55,8 @@ import {
   getFamilyCharacterMeta,
   VOICE_CATALOG,
 } from './lib/voices';
+import { TALK_SECTIONS } from './lib/talkSections';
+import { getPlanMeta } from './lib/plans';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthScreen } from './components/AuthScreen';
 import { Sidebar } from './components/Sidebar';
@@ -180,14 +171,13 @@ function readInitialVoice(): LiveVoiceName {
 }
 
 function NovyxWorkspace() {
-  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [authToken, setAuthToken] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [userAccount, setUserAccount] = useState<UserAccountRecord | null>(null);
 
   const [themePref, setThemePref] = useState<ThemePreference>(() => {
     const saved = localStorage.getItem('novyx-theme');
-    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'dark';
   });
   const [isDark, setIsDark] = useState<boolean>(() => resolveIsDark(themePref));
 
@@ -226,11 +216,17 @@ function NovyxWorkspace() {
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const [liveTalkOpen, setLiveTalkOpen] = useState(false);
 
+  const authTokenRef = useRef<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const autoSpeakAudioRef = useRef<HTMLAudioElement | null>(null);
   const activeConversationIdRef = useRef<string | null>(null);
+  const justCreatedConvIdRef = useRef<string | null>(null);
   const scrollAnchorRef = useRef<HTMLDivElement | null>(null);
   const prevMsgCountRef = useRef<number>(0);
+
+  useEffect(() => {
+    authTokenRef.current = authToken;
+  }, [authToken]);
 
   useEffect(() => {
     activeConversationIdRef.current = activeConversationId;
@@ -259,138 +255,33 @@ function NovyxWorkspace() {
     return () => media.removeEventListener('change', updateTheme);
   }, [themePref]);
 
-  // Firebase Auth listener
+  // Load messages when active conversation changes
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      setFirebaseUser(user);
-      if (user) {
-        try {
-          const account = await ensureUserDocuments(user);
-          setUserAccount(account);
-          setThemePref(account.themePreference);
-          setMode(account.defaultMode);
-          setTalkStyle(account.talkStyle);
-          setFamilyCharacter(account.familyCharacter);
-          setLiveVoice(account.liveVoice);
-          setWebSearch(account.webSearchDefault);
-          setPreferredLanguage(account.preferredLanguage);
-          setAutoSpeak(account.autoSpeak);
-          setAuthError(null);
-        } catch (err) {
-          setAuthError(err instanceof Error ? err.message : 'Unable to load user account.');
-        }
-      } else {
-        setUserAccount(null);
-        setConversations([]);
-        setMessages([]);
-        setOptimisticMessages([]);
-        setWorkspaces([]);
-        setMemories([]);
-        setActiveConversationId(null);
-      }
-      setAuthReady(true);
-    });
-    return () => unsub();
-  }, []);
-
-  // Firestore listeners (only attached when authenticated)
-  useEffect(() => {
-    if (!authReady || !firebaseUser) return;
-    const uid = firebaseUser.uid;
-
-    const unsubConvs = onSnapshot(
-      buildConversationsQuery(uid),
-      (snap) => {
-        const list: ConversationRecord[] = snap.docs.map((d) => {
-          const data = d.data();
-          return {
-            id: d.id,
-            ownerId: String(data.ownerId ?? uid),
-            workspaceId: String(data.workspaceId ?? 'general'),
-            title: String(data.title ?? 'New Conversation'),
-            mode: (data.mode === 'fast' || data.mode === 'reasoning' ? data.mode : 'auto') as ChatMode,
-            lastMessagePreview: String(data.lastMessagePreview ?? ''),
-            messageCount: typeof data.messageCount === 'number' ? data.messageCount : 0,
-            createdAtMs: timestampToMs(data.createdAt),
-            updatedAtMs: timestampToMs(data.updatedAt),
-          };
-        });
-        setConversations(list);
-      },
-      (err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/conversations`)
-    );
-
-    const unsubWorkspaces = onSnapshot(
-      buildWorkspacesQuery(uid),
-      (snap) => {
-        const list: WorkspaceRecord[] = snap.docs.map((d) => {
-          const data = d.data();
-          return {
-            id: d.id,
-            ownerId: String(data.ownerId ?? uid),
-            name: String(data.name ?? 'Workspace'),
-            description: String(data.description ?? ''),
-            systemContext: String(data.systemContext ?? ''),
-            createdAtMs: timestampToMs(data.createdAt),
-            updatedAtMs: timestampToMs(data.updatedAt),
-          };
-        });
-        setWorkspaces(list);
-      },
-      (err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/workspaces`)
-    );
-
-    const unsubMemories = onSnapshot(
-      buildMemoriesQuery(uid),
-      (snap) => {
-        const list: MemoryRecord[] = snap.docs.map((d) => {
-          const data = d.data();
-          return {
-            id: d.id,
-            ownerId: String(data.ownerId ?? uid),
-            content: String(data.content ?? ''),
-            category: (['preference', 'project', 'fact', 'style'].includes(String(data.category))
-              ? data.category
-              : 'fact') as MemoryCategory,
-            enabled: data.enabled !== false,
-            createdAtMs: timestampToMs(data.createdAt),
-            updatedAtMs: timestampToMs(data.updatedAt),
-          };
-        });
-        setMemories(list);
-      },
-      (err) => handleFirestoreError(err, OperationType.LIST, `users/${uid}/memories`)
-    );
-
-    return () => {
-      unsubConvs();
-      unsubWorkspaces();
-      unsubMemories();
-    };
-  }, [authReady, firebaseUser]);
-
-  // Active conversation messages listener
-  useEffect(() => {
-    if (!authReady || !firebaseUser || !activeConversationId) {
+    if (!authToken || !userAccount?.profileCompleted || !activeConversationId) {
       setMessages([]);
       return;
     }
-    const uid = firebaseUser.uid;
-    const unsub = onSnapshot(
-      buildMessagesQuery(uid, activeConversationId),
-      (snap) => {
-        const list = snap.docs.map((d) => mapMessageDoc(d.id, d.data() as Record<string, unknown>));
-        setMessages(list);
-      },
-      (err) =>
-        handleFirestoreError(
-          err,
-          OperationType.LIST,
-          `users/${uid}/conversations/${activeConversationId}/messages`
-        )
-    );
-    return () => unsub();
-  }, [authReady, firebaseUser, activeConversationId]);
+    if (justCreatedConvIdRef.current === activeConversationId) {
+      justCreatedConvIdRef.current = null;
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const list = await listMessagesApi(authToken, activeConversationId);
+        if (!cancelled) {
+          setMessages(list);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setBannerError(err instanceof Error ? err.message : 'Unable to load messages.');
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authToken, userAccount?.profileCompleted, activeConversationId]);
 
   const displayedMessages = useMemo(() => {
     const merged = [...messages];
@@ -415,17 +306,19 @@ function NovyxWorkspace() {
     });
   }, [displayedMessages.length, streamingMsg?.content]);
 
-  const getIdToken = useCallback(async () => {
-    if (!firebaseUser) return null;
-    return firebaseUser.getIdToken();
-  }, [firebaseUser]);
+  const getIdToken = useCallback(async () => authTokenRef.current, []);
 
   const handleToggleQuickTheme = async () => {
     const next: ThemePreference = isDark ? 'light' : 'dark';
     setThemePref(next);
-    if (firebaseUser) {
-      await updateUserAccountSettings(firebaseUser.uid, { themePreference: next });
-      setUserAccount((prev) => (prev ? { ...prev, themePreference: next } : prev));
+    const token = authTokenRef.current;
+    if (token) {
+      try {
+        const updated = await updateSettingsApi(token, { themePreference: next });
+        setUserAccount(updated);
+      } catch {
+        setUserAccount((prev) => (prev ? { ...prev, themePreference: next } : prev));
+      }
     }
   };
 
@@ -444,9 +337,14 @@ function NovyxWorkspace() {
     } catch {
       // ignore storage errors
     }
-    if (firebaseUser) {
-      await updateUserAccountSettings(firebaseUser.uid, { preferredLanguage: langId });
-      setUserAccount((prev) => (prev ? { ...prev, preferredLanguage: langId } : prev));
+    const token = authTokenRef.current;
+    if (token) {
+      try {
+        const updated = await updateSettingsApi(token, { preferredLanguage: langId });
+        setUserAccount(updated);
+      } catch {
+        setUserAccount((prev) => (prev ? { ...prev, preferredLanguage: langId } : prev));
+      }
     }
   };
 
@@ -457,27 +355,34 @@ function NovyxWorkspace() {
     } catch {
       // ignore storage errors
     }
-    if (firebaseUser) {
-      await updateUserAccountSettings(firebaseUser.uid, { talkStyle: nextStyle });
-      setUserAccount((prev) => (prev ? { ...prev, talkStyle: nextStyle } : prev));
+    const token = authTokenRef.current;
+    if (token) {
+      try {
+        const updated = await updateSettingsApi(token, { talkStyle: nextStyle });
+        setUserAccount(updated);
+      } catch {
+        setUserAccount((prev) => (prev ? { ...prev, talkStyle: nextStyle } : prev));
+      }
     }
   };
 
-  const handleChangeLiveVoice = useCallback(
-    async (nextVoice: LiveVoiceName) => {
-      setLiveVoice(nextVoice);
+  const handleChangeLiveVoice = useCallback(async (nextVoice: LiveVoiceName) => {
+    setLiveVoice(nextVoice);
+    try {
+      localStorage.setItem('novyx-live-voice', nextVoice);
+    } catch {
+      // ignore storage errors
+    }
+    const token = authTokenRef.current;
+    if (token) {
       try {
-        localStorage.setItem('novyx-live-voice', nextVoice);
+        const updated = await updateSettingsApi(token, { liveVoice: nextVoice });
+        setUserAccount(updated);
       } catch {
-        // ignore storage errors
-      }
-      if (firebaseUser) {
-        await updateUserAccountSettings(firebaseUser.uid, { liveVoice: nextVoice });
         setUserAccount((prev) => (prev ? { ...prev, liveVoice: nextVoice } : prev));
       }
-    },
-    [firebaseUser]
-  );
+    }
+  }, []);
 
   const handleChangeFamilyCharacter = useCallback(
     async (nextCharId: FamilyCharacterId) => {
@@ -497,23 +402,28 @@ function NovyxWorkspace() {
           // ignore storage errors
         }
       }
-      if (firebaseUser) {
-        await updateUserAccountSettings(firebaseUser.uid, {
-          familyCharacter: nextCharId,
-          ...(charMeta ? { liveVoice: charMeta.defaultVoice } : {}),
-        });
-        setUserAccount((prev) =>
-          prev
-            ? {
-                ...prev,
-                familyCharacter: nextCharId,
-                liveVoice: nextVoice,
-              }
-            : prev
-        );
+      const token = authTokenRef.current;
+      if (token) {
+        try {
+          const updated = await updateSettingsApi(token, {
+            familyCharacter: nextCharId,
+            ...(charMeta ? { liveVoice: charMeta.defaultVoice } : {}),
+          });
+          setUserAccount(updated);
+        } catch {
+          setUserAccount((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  familyCharacter: nextCharId,
+                  liveVoice: nextVoice,
+                }
+              : prev
+          );
+        }
       }
     },
-    [firebaseUser, liveVoice]
+    [liveVoice]
   );
 
   const handleToggleAutoSpeak = async () => {
@@ -527,9 +437,14 @@ function NovyxWorkspace() {
     } catch {
       // ignore storage errors
     }
-    if (firebaseUser) {
-      await updateUserAccountSettings(firebaseUser.uid, { autoSpeak: next });
-      setUserAccount((prev) => (prev ? { ...prev, autoSpeak: next } : prev));
+    const token = authTokenRef.current;
+    if (token) {
+      try {
+        const updated = await updateSettingsApi(token, { autoSpeak: next });
+        setUserAccount(updated);
+      } catch {
+        setUserAccount((prev) => (prev ? { ...prev, autoSpeak: next } : prev));
+      }
     }
   };
 
@@ -585,9 +500,9 @@ function NovyxWorkspace() {
     isNewConversationTitle?: string;
     pendingWritesPromise?: Promise<void>;
   }) => {
-    if (!firebaseUser) return;
-    const uid = firebaseUser.uid;
-    const tokenPromise = firebaseUser.getIdToken();
+    const token = authTokenRef.current;
+    if (!token || !userAccount) return;
+    const uid = userAccount.uid;
 
     const assistantId = params.existingAssistantMessageId || makeSafeId('msg');
     const controller = new AbortController();
@@ -612,11 +527,9 @@ function NovyxWorkspace() {
     });
 
     const activeMemoryStrings =
-      userAccount?.memoryEnabled !== false
+      userAccount.memoryEnabled !== false
         ? memories.filter((m) => m.enabled).map((m) => `[${m.category}] ${m.content}`)
         : [];
-
-    const token = await tokenPromise;
 
     stopAutoSpeakAudio();
 
@@ -712,16 +625,21 @@ function NovyxWorkspace() {
     }
 
     if (accumulatedText.trim().length > 0) {
+      let savedMessage: MessageRecord;
       if (params.existingAssistantMessageId) {
-        await updateAssistantMessageDoc(uid, params.conversationId, assistantId, {
+        savedMessage = await updateMessageApi(token, params.conversationId, assistantId, {
           content: accumulatedText,
           modelUsed: finalModelUsed || undefined,
           workersUsed: finalWorkersUsed,
           citations: collectedCitations,
         });
+        setMessages((prev) =>
+          prev.some((m) => m.id === assistantId)
+            ? prev.map((m) => (m.id === assistantId ? savedMessage : m))
+            : [...prev, savedMessage]
+        );
       } else {
-        await createMessageDoc({
-          uid,
+        savedMessage = await createMessageApi(token, {
           conversationId: params.conversationId,
           id: assistantId,
           role: 'assistant',
@@ -730,18 +648,24 @@ function NovyxWorkspace() {
           workersUsed: finalWorkersUsed,
           citations: collectedCitations,
         });
+        setMessages((prev) =>
+          prev.some((m) => m.id === assistantId) ? prev : [...prev, savedMessage]
+        );
       }
 
-      await updateConversationDoc(uid, params.conversationId, {
+      const updatedConv = await updateConversationApi(token, params.conversationId, {
         ...(params.isNewConversationTitle ? { title: params.isNewConversationTitle } : {}),
         lastMessagePreview: accumulatedText.replace(/\s+/g, ' ').slice(0, 140),
         messageCount: params.existingAssistantMessageId
           ? params.totalMessageCountBefore
           : params.totalMessageCountBefore + 1,
       });
+      setConversations((prev) => [
+        updatedConv,
+        ...prev.filter((c) => c.id !== updatedConv.id),
+      ]);
 
       if (finalTokens > 0) {
-        void incrementUserUsage(uid, finalTokens);
         setUserAccount((prev) =>
           prev
             ? {
@@ -770,10 +694,41 @@ function NovyxWorkspace() {
     setOptimisticMessages([]);
   };
 
-  const handleSendMessage = async (text: string, attachments: AttachmentPayload[]) => {
-    if (!firebaseUser) return;
+  const isProfileComplete = Boolean(
+    authToken &&
+      userAccount?.profileCompleted &&
+      userAccount.displayName.trim().length >= 2 &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(userAccount.email || '')
+  );
+
+  const handleSignOut = useCallback(() => {
+    abortControllerRef.current?.abort();
+    stopAutoSpeakAudio();
+    authTokenRef.current = null;
+    activeConversationIdRef.current = null;
+    justCreatedConvIdRef.current = null;
+    setAuthToken(null);
+    setUserAccount(null);
+    setAuthError(null);
     setBannerError(null);
-    const uid = firebaseUser.uid;
+    setConversations([]);
+    setMessages([]);
+    setOptimisticMessages([]);
+    setStreamingMsg(null);
+    setWorkspaces([]);
+    setMemories([]);
+    setActiveConversationId(null);
+    setActiveWorkspaceId('all');
+    setSettingsModalOpen(false);
+    setWorkspaceModalOpen(false);
+    setLiveTalkOpen(false);
+  }, [stopAutoSpeakAudio]);
+
+  const handleSendMessage = async (text: string, attachments: AttachmentPayload[]) => {
+    const token = authTokenRef.current;
+    if (!token || !userAccount || !isProfileComplete) return;
+    setBannerError(null);
+    const uid = userAccount.uid;
 
     let convId = activeConversationId;
     const isNewConv = !convId;
@@ -781,6 +736,7 @@ function NovyxWorkspace() {
 
     if (!convId) {
       convId = makeSafeId('conv');
+      justCreatedConvIdRef.current = convId;
       setActiveConversationId(convId);
     }
 
@@ -815,27 +771,36 @@ function NovyxWorkspace() {
     const wsId = activeWorkspaceId !== 'all' ? activeWorkspaceId : 'general';
     const pendingWritesPromise = (async () => {
       if (isNewConv) {
-        await createConversationDoc({
-          uid,
+        const createdConv = await createConversationApi(token, {
           id: finalConvId,
           title: derivedTitle,
           mode,
           workspaceId: wsId,
         });
+        setConversations((prev) => [
+          createdConv,
+          ...prev.filter((c) => c.id !== createdConv.id),
+        ]);
       }
-      await Promise.all([
-        createMessageDoc({
-          uid,
+      const [createdUserMsg, updatedConv] = await Promise.all([
+        createMessageApi(token, {
           conversationId: finalConvId,
           id: userMsgId,
           role: 'user',
           content: text,
           attachmentsMeta,
         }),
-        updateConversationDoc(uid, finalConvId, {
+        updateConversationApi(token, finalConvId, {
           lastMessagePreview: text.slice(0, 140),
           messageCount: messages.length + 1,
         }),
+      ]);
+      setMessages((prev) =>
+        prev.some((m) => m.id === createdUserMsg.id) ? prev : [...prev, createdUserMsg]
+      );
+      setConversations((prev) => [
+        updatedConv,
+        ...prev.filter((c) => c.id !== updatedConv.id),
       ]);
     })();
 
@@ -851,17 +816,24 @@ function NovyxWorkspace() {
   };
 
   const handleEditUserMessage = async (messageId: string, newContent: string) => {
-    if (!firebaseUser || !activeConversationId) return;
-    const uid = firebaseUser.uid;
+    const token = authTokenRef.current;
+    if (!token || !isProfileComplete || !activeConversationId) return;
     const idx = messages.findIndex((m) => m.id === messageId);
     if (idx === -1) return;
 
-    await updateUserMessageDoc(uid, activeConversationId, messageId, newContent);
+    const updatedMsg = await updateMessageApi(token, activeConversationId, messageId, {
+      content: newContent,
+      edited: true,
+    });
 
     const trailingIds = messages.slice(idx + 1).map((m) => m.id);
     if (trailingIds.length > 0) {
-      await deleteMessagesAfter(uid, activeConversationId, trailingIds);
+      await deleteMessagesApi(token, activeConversationId, trailingIds);
     }
+
+    setMessages((prev) =>
+      prev.slice(0, idx + 1).map((m) => (m.id === messageId ? updatedMsg : m))
+    );
 
     const priorHistory = messages.slice(0, idx).map((m) => ({
       role: m.role,
@@ -878,7 +850,7 @@ function NovyxWorkspace() {
   };
 
   const handleRegenerateResponse = async (assistantMessageId: string) => {
-    if (!firebaseUser || !activeConversationId) return;
+    if (!authTokenRef.current || !isProfileComplete || !activeConversationId) return;
     const idx = messages.findIndex((m) => m.id === assistantMessageId);
     if (idx <= 0) {
       const lastUserIdx = [...messages].reverse().findIndex((m) => m.role === 'user');
@@ -918,17 +890,18 @@ function NovyxWorkspace() {
   };
 
   const handleApproveAction = async (messageId: string, proposal: ActionProposal) => {
-    if (!firebaseUser) return;
+    const token = authTokenRef.current;
+    if (!token) return;
     if (proposal.type === 'save_memory') {
-      await createMemoryDoc({
-        uid: firebaseUser.uid,
+      const createdMem = await createMemoryApi(token, {
         content: proposal.payloadText,
         category: 'fact',
       });
+      setMemories((prev) => [createdMem, ...prev]);
     } else if (proposal.type === 'export_report') {
       const targetMsg = displayedMessages.find((m) => m.id === messageId);
       downloadMarkdownReport({
-        title: proposal.title || 'NOVYX AI Report',
+        title: proposal.title || 'Harnex9 AI Report',
         content: targetMsg?.content || proposal.payloadText,
         citations: targetMsg?.citations,
         workersUsed: targetMsg?.workersUsed,
@@ -952,86 +925,111 @@ function NovyxWorkspace() {
 
   const handleVoiceTurnComplete = useCallback(
     async (userText: string, assistantText: string) => {
-      if (!firebaseUser) return;
+      const token = authTokenRef.current;
+      if (!token || !isProfileComplete) return;
       const cleanUser = userText.trim();
       const cleanAssistant = assistantText.trim();
       if (!cleanUser && !cleanAssistant) return;
 
-      const uid = firebaseUser.uid;
       let convId = activeConversationIdRef.current;
       let addedCount = 0;
 
       if (!convId) {
         convId = makeSafeId('conv');
         activeConversationIdRef.current = convId;
+        justCreatedConvIdRef.current = convId;
         setActiveConversationId(convId);
         const derivedTitle =
           (cleanUser || cleanAssistant).replace(/\s+/g, ' ').trim().slice(0, 64) ||
           'Voice Conversation';
         const wsId = activeWorkspaceId !== 'all' ? activeWorkspaceId : 'general';
-        await createConversationDoc({
-          uid,
+        const createdConv = await createConversationApi(token, {
           id: convId,
           title: derivedTitle,
           mode,
           workspaceId: wsId,
         });
+        setConversations((prev) => [
+          createdConv,
+          ...prev.filter((c) => c.id !== createdConv.id),
+        ]);
       }
 
       if (cleanUser) {
         addedCount += 1;
-        await createMessageDoc({
-          uid,
+        const createdUser = await createMessageApi(token, {
           conversationId: convId,
           id: makeSafeId('msg'),
           role: 'user',
           content: cleanUser,
         });
+        setMessages((prev) => [...prev, createdUser]);
       }
 
       if (cleanAssistant) {
         addedCount += 1;
-        await createMessageDoc({
-          uid,
+        const createdAsst = await createMessageApi(token, {
           conversationId: convId,
           id: makeSafeId('msg'),
           role: 'assistant',
           content: cleanAssistant,
           modelUsed: 'gemini-4-live (voice)',
         });
+        setMessages((prev) => [...prev, createdAsst]);
       }
 
-      await updateConversationDoc(uid, convId, {
+      const updatedConv = await updateConversationApi(token, convId, {
         lastMessagePreview: (cleanAssistant || cleanUser).replace(/\s+/g, ' ').slice(0, 140),
         messageCount: messages.length + addedCount,
       });
+      setConversations((prev) => [
+        updatedConv,
+        ...prev.filter((c) => c.id !== updatedConv.id),
+      ]);
     },
-    [firebaseUser, activeWorkspaceId, mode, messages.length]
+    [isProfileComplete, activeWorkspaceId, mode, messages.length]
   );
 
-  if (!authReady) {
+  if (!authToken || !userAccount || !isProfileComplete) {
     return (
-      <div className="min-h-[100dvh] flex items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1114]">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0F766E] dark:text-[#2DD4BF]" />
-      </div>
-    );
-  }
-
-  if (!firebaseUser) {
-    return (
-      <AuthScreen
-        isDark={isDark}
-        onToggleTheme={() => void handleToggleQuickTheme()}
-        onSignIn={async () => {
-          try {
+      <>
+        <AuthScreen
+          isDark={isDark}
+          onToggleTheme={() => void handleToggleQuickTheme()}
+          preferredLanguage={preferredLanguage}
+          onOpenLanguagePicker={() => setLanguagePickerOpen(true)}
+          onSubmitProfile={async ({ displayName, email, profileBio }) => {
             setAuthError(null);
-            await signInWithGoogle();
-          } catch (err) {
-            setAuthError(err instanceof Error ? err.message : 'Google sign-in was cancelled.');
-          }
-        }}
-        error={authError}
-      />
+            const session = await createProfileSession({
+              displayName,
+              email,
+              profileBio,
+              preferredLanguage,
+            });
+            authTokenRef.current = session.token;
+            setAuthToken(session.token);
+            setUserAccount(session.account);
+            setWorkspaces(session.workspaces);
+            setMemories(session.memories);
+            setConversations(session.conversations);
+            setThemePref(session.account.themePreference);
+            setMode(session.account.defaultMode);
+            setTalkStyle(session.account.talkStyle);
+            setFamilyCharacter(session.account.familyCharacter);
+            setLiveVoice(session.account.liveVoice);
+            setWebSearch(session.account.webSearchDefault);
+            setPreferredLanguage(session.account.preferredLanguage);
+            setAutoSpeak(session.account.autoSpeak);
+          }}
+          error={authError}
+        />
+        <LanguagePicker
+          isOpen={languagePickerOpen}
+          selectedLanguage={preferredLanguage}
+          onSelect={(langId) => void handleSelectLanguage(langId)}
+          onClose={() => setLanguagePickerOpen(false)}
+        />
+      </>
     );
   }
 
@@ -1042,9 +1040,14 @@ function NovyxWorkspace() {
   const firstName = (userAccount?.displayName || 'there').split(' ')[0];
   const activeCharMeta = getFamilyCharacterMeta(familyCharacter);
   const companionLabel = activeCharMeta ? `${activeCharMeta.emoji} ${activeCharMeta.label}` : undefined;
+  const activePlan = getPlanMeta(userAccount?.planTier || 'free');
+  const canExportChat = Boolean(activeConversation && displayedMessages.length > 0);
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden bg-[#F8FAFC] dark:bg-[#0B1114] text-[#0F172A] dark:text-[#F1F5F9]">
+    <div
+      data-neon-mood={talkStyle}
+      className="flex h-[100dvh] overflow-hidden bg-[#F5F4F0] dark:bg-[#0A0B0E] text-[#121417] dark:text-[#F3F2EE] adaptive-ambient-bg"
+    >
       <Sidebar
         isOpen={sidebarDesktopOpen || sidebarMobileOpen}
         onCloseMobile={() => setSidebarMobileOpen(false)}
@@ -1063,33 +1066,49 @@ function NovyxWorkspace() {
           setActiveConversationId(null);
         }}
         onRenameConversation={async (id, title) => {
-          await updateConversationDoc(firebaseUser.uid, id, { title });
+          const token = authTokenRef.current;
+          if (!token) return;
+          const updated = await updateConversationApi(token, id, { title });
+          setConversations((prev) => prev.map((c) => (c.id === id ? updated : c)));
         }}
         onDeleteConversation={async (id) => {
-          await deleteConversationCascade(firebaseUser.uid, id);
+          const token = authTokenRef.current;
+          if (!token) return;
+          await deleteConversationApi(token, id);
+          setConversations((prev) => prev.filter((c) => c.id !== id));
           if (activeConversationId === id) {
             setActiveConversationId(null);
+            setMessages([]);
             setStreamingMsg(null);
             setOptimisticMessages([]);
           }
         }}
+        workspaces={workspaces}
         activeWorkspaceId={activeWorkspaceId}
+        onSelectWorkspace={setActiveWorkspaceId}
+        onOpenWorkspaceModal={() => setWorkspaceModalOpen(true)}
         onOpenSettings={(tab = 'talk') => openSettingsAtTab(tab)}
+        onOpenLiveTalk={() => {
+          stopAutoSpeakAudio();
+          setLiveTalkOpen(true);
+        }}
+        talkStyle={talkStyle}
+        onChangeTalkStyle={(style) => void handleChangeTalkStyle(style)}
         familyCharacter={familyCharacter}
         userAccount={userAccount}
-        userEmail={firebaseUser.email || ''}
+        userEmail={userAccount.email}
       />
 
       {/* Main Viewport */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        {/* Serene Minimal 3-Zone Header */}
-        <header className="flex items-center justify-between gap-2 px-3 sm:px-5 h-14 bg-[#F8FAFC]/95 dark:bg-[#0B1114]/95 border-b border-[#E2E8F0] dark:border-[#253238] backdrop-blur-xs shrink-0">
+        {/* Sober Luxury Architectural Header */}
+        <header className="flex items-center justify-between gap-2 px-3 sm:px-5 h-14 glass-surface border-b border-stone-300/70 dark:border-white/10 shrink-0">
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarMobileOpen(true)}
               aria-label="Open navigation"
-              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F1F5F9] dark:hover:bg-[#131B1F] cursor-pointer shrink-0"
+              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -1100,7 +1119,7 @@ function NovyxWorkspace() {
                 onClick={() => setSidebarDesktopOpen(true)}
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
-                className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#475569] dark:text-[#CBD5E1] hover:bg-[#F1F5F9] dark:hover:bg-[#131B1F] cursor-pointer shrink-0"
+                className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:bg-stone-900/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
               >
                 <PanelLeftOpen className="w-4 h-4" />
               </button>
@@ -1108,27 +1127,27 @@ function NovyxWorkspace() {
 
             <div className="min-w-0 flex items-center gap-2">
               {!sidebarDesktopOpen && <NovyxMark className="hidden lg:block w-5 h-5 shrink-0" />}
-              <span className="text-[15px] sm:text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
-                {activeConversation ? activeConversation.title : 'NOVYX AI'}
+              <span className="text-[15px] sm:text-base font-semibold text-[#121417] dark:text-[#F3F2EE] truncate">
+                {activeConversation ? activeConversation.title : 'Harnex9 AI'}
               </span>
               {activeCharMeta && (
-                <span className="hidden sm:inline text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF] truncate whitespace-nowrap">
+                <span className="hidden sm:inline text-xs font-medium text-[#8C6D32] dark:text-[#D4B679] truncate whitespace-nowrap">
                   · {activeCharMeta.emoji} {activeCharMeta.label}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
                 stopAutoSpeakAudio();
                 setLiveTalkOpen(true);
               }}
-              title="Talk live with NOVYX AI"
-              aria-label="Talk live with NOVYX AI"
-              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] sm:px-3.5 rounded-xl text-xs font-semibold bg-[#0F766E] hover:bg-[#115E59] text-white dark:bg-[#2DD4BF] dark:hover:bg-[#5EEAD4] dark:text-[#042F2E] transition-colors cursor-pointer whitespace-nowrap"
+              title="Talk live with Harnex9 AI"
+              aria-label="Talk live with Harnex9 AI"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[36px] sm:px-3.5 rounded-xl text-xs font-semibold gloss-button text-white transition-all cursor-pointer whitespace-nowrap"
             >
               <AudioLines className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
               <span className="hidden sm:inline">Talk Live</span>
@@ -1136,12 +1155,48 @@ function NovyxWorkspace() {
 
             <button
               type="button"
-              onClick={() => openSettingsAtTab('talk')}
-              title="All Characters, Tools, Plans & Settings"
-              aria-label="Open Settings"
-              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] sm:px-3.5 rounded-xl text-xs font-semibold bg-white dark:bg-[#131B1F] border border-[#E2E8F0] dark:border-[#253238] text-[#0F172A] dark:text-[#F1F5F9] hover:border-[#0F766E] dark:hover:border-[#2DD4BF] transition-colors cursor-pointer whitespace-nowrap"
+              onClick={() => openSettingsAtTab('plans')}
+              title="Memberships & Plans"
+              aria-label="Memberships & Plans"
+              className="hidden sm:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl text-xs font-semibold glass-surface text-[#7A5D28] dark:text-[#D4B679] border border-[#B5924C]/35 dark:border-[#D4B679]/30 hover:border-[#8C6D32]/65 dark:hover:border-[#D4B679]/55 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Settings className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <Crown className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679] shrink-0" />
+              <span>{activePlan.name}</span>
+            </button>
+
+            {canExportChat && activeConversation && (
+              <button
+                type="button"
+                onClick={() =>
+                  exportConversationTranscript(activeConversation.title, displayedMessages)
+                }
+                title="Export chat transcript"
+                aria-label="Export chat transcript"
+                className="hidden md:inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-xl text-xs font-semibold glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
+                <span>Export</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => void handleToggleQuickTheme()}
+              title={isDark ? 'Switch to alabaster light mode' : 'Switch to obsidian dark mode'}
+              aria-label="Toggle color theme"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] rounded-xl glass-surface border border-stone-300/80 dark:border-white/12 text-[#575D69] dark:text-[#D4B679] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 transition-colors cursor-pointer"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openSettingsAtTab('talk')}
+              title="All Characters, Talk Sections, Tools & Settings"
+              aria-label="Open Settings"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[36px] sm:px-3.5 rounded-xl text-xs font-semibold glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Settings className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
               <span className="hidden sm:inline">Settings</span>
             </button>
           </div>
@@ -1149,7 +1204,7 @@ function NovyxWorkspace() {
 
         {/* Error Notice Banner */}
         {bannerError && (
-          <div className="px-4 sm:px-6 py-2 bg-rose-50 dark:bg-rose-950/40 border-b border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between gap-4 shrink-0">
+          <div className="px-4 sm:px-6 py-2 bg-rose-500/12 border-b border-rose-500/30 text-xs text-rose-700 dark:text-rose-200 flex items-center justify-between gap-4 shrink-0">
             <span>{bannerError}</span>
             <button
               type="button"
@@ -1161,42 +1216,45 @@ function NovyxWorkspace() {
           </div>
         )}
 
-        {/* Chat Stream / Serene Sanctuary Welcome Canvas */}
+        {/* Chat Stream / Sober Luxury Welcome Canvas */}
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
           {displayedMessages.length === 0 ? (
             <div className="min-h-full flex flex-col items-center justify-center px-4 sm:px-6 py-6 sm:py-10">
-              <div className="w-full max-w-[820px] space-y-6 sm:space-y-8">
+              <div className="w-full max-w-[860px] space-y-6 sm:space-y-7">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2.5 mb-2">
                     <NovyxMark className="w-8 h-8 sm:w-9 sm:h-9" />
+                    <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8C6D32] dark:text-[#D4B679]">
+                      Harnex9 AI
+                    </span>
                   </div>
                   <h1 className="text-3xl sm:text-[44px] font-semibold tracking-tight leading-tight text-balance">
                     <span className="gemini-gradient-text">Hello, {firstName}</span>
                   </h1>
-                  <p className="text-xl sm:text-[28px] font-medium tracking-tight text-[#64748B] dark:text-[#94A3B8] leading-snug">
+                  <p className="text-xl sm:text-[26px] font-medium tracking-tight text-[#575D69] dark:text-[#9CA3AF] leading-snug">
                     How can we help your day today?
                   </p>
                 </div>
 
-                {/* Clean Active Companion Card */}
-                <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                {/* Companion Glass Card */}
+                <div className="rounded-2xl glass-panel border border-stone-300/80 dark:border-white/12 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <span className="w-12 h-12 rounded-2xl bg-[#F1F5F9] dark:bg-[#1A2429] border border-[#E2E8F0] dark:border-[#253238] flex items-center justify-center text-2xl shrink-0">
+                    <span className="w-12 h-12 rounded-2xl glass-surface border border-[#B5924C]/40 dark:border-[#D4B679]/30 flex items-center justify-center text-2xl shrink-0 neon-active-card">
                       {activeCharMeta ? activeCharMeta.emoji : '🤖'}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-[#8C6D32] dark:text-[#D4B679]">
                         Talking With
                       </div>
-                      <div className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                      <div className="text-base font-semibold text-[#121417] dark:text-[#F3F2EE] truncate">
                         {activeCharMeta
                           ? `${activeCharMeta.label} (${activeCharMeta.relationTag})`
-                          : 'NOVYX AI · Unified Mind'}
+                          : 'Harnex9 AI · Unified Mind'}
                       </div>
-                      <p className="text-xs text-[#475569] dark:text-[#CBD5E1] truncate">
+                      <p className="text-xs text-[#575D69] dark:text-[#9CA3AF] truncate">
                         {activeCharMeta
                           ? activeCharMeta.tagline
-                          : '95% wise & caring · 5% friendly wit · All world languages'}
+                          : 'Papa, Mumma, Big Brother & Big Sister · All world languages'}
                       </p>
                     </div>
                   </div>
@@ -1205,9 +1263,9 @@ function NovyxWorkspace() {
                     <button
                       type="button"
                       onClick={() => openSettingsAtTab('talk')}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] dark:bg-[#1A2429] dark:hover:bg-[#222E34] border border-[#E2E8F0] dark:border-[#253238] text-xs font-semibold text-[#0F172A] dark:text-[#F1F5F9] transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl glass-surface hover:border-[#8C6D32]/50 dark:hover:border-[#D4B679]/45 border border-stone-300/80 dark:border-white/12 text-xs font-semibold text-[#121417] dark:text-[#F3F2EE] transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
                       <span>All Characters &amp; Settings</span>
                     </button>
 
@@ -1217,7 +1275,7 @@ function NovyxWorkspace() {
                         stopAutoSpeakAudio();
                         setLiveTalkOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-[#0F766E] hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:hover:bg-[#5EEAD4] dark:text-[#042F2E] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl gloss-button text-white text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
                     >
                       <AudioLines className="w-3.5 h-3.5" />
                       <span>Start Live Voice</span>
@@ -1225,7 +1283,36 @@ function NovyxWorkspace() {
                   </div>
                 </div>
 
-                {/* Prompt Starter Cards */}
+                {/* 3 Talk Sections Selector Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {TALK_SECTIONS.map((sec) => {
+                    const isSelected = talkStyle === sec.id;
+                    return (
+                      <button
+                        key={sec.id}
+                        type="button"
+                        onClick={() => void handleChangeTalkStyle(sec.id)}
+                        className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
+                          isSelected
+                            ? 'glass-panel border-[#B5924C]/60 dark:border-[#D4B679]/55 neon-active-card'
+                            : 'glass-surface border-stone-300/80 dark:border-white/10 hover:border-[#8C6D32]/45 dark:hover:border-[#D4B679]/40'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#121417] dark:text-[#F3F2EE]">
+                          <span>{sec.emoji}</span>
+                          <span>
+                            {sec.number}. {sec.label}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-[#575D69] dark:text-[#9CA3AF] leading-snug">
+                          {sec.tagline}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Refined Prompt Starter Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {PROMPT_STARTERS_BY_STYLE[talkStyle].map((starter) => {
                     const Icon = starter.icon;
@@ -1234,13 +1321,13 @@ function NovyxWorkspace() {
                         key={starter.title}
                         type="button"
                         onClick={() => void handleSendMessage(starter.prompt, [])}
-                        className="group text-left p-4 rounded-2xl border border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F] hover:border-[#0F766E]/60 dark:hover:border-[#2DD4BF]/60 transition-colors flex flex-col justify-between gap-4 min-h-[120px] sm:min-h-[140px] cursor-pointer"
+                        className="group text-left p-4 rounded-2xl glass-panel border border-stone-300/80 dark:border-white/12 hover:border-[#8C6D32]/55 dark:hover:border-[#D4B679]/50 hover:neon-active-card transition-all flex flex-col justify-between gap-4 min-h-[120px] sm:min-h-[140px] cursor-pointer"
                       >
-                        <p className="text-[13px] font-medium text-[#0F172A] dark:text-[#F1F5F9] leading-snug line-clamp-3">
+                        <p className="text-[13px] font-medium text-[#121417] dark:text-[#F3F2EE] leading-snug line-clamp-3">
                           {starter.title}
                         </p>
                         <div className="flex justify-end">
-                          <span className="w-9 h-9 rounded-xl bg-[#F8FAFC] dark:bg-[#1A2429] border border-[#E2E8F0] dark:border-[#253238] inline-flex items-center justify-center text-[#0F766E] dark:text-[#2DD4BF]">
+                          <span className="w-9 h-9 rounded-xl glass-surface border border-stone-300/75 dark:border-white/12 inline-flex items-center justify-center text-[#8C6D32] dark:text-[#D4B679] group-hover:scale-105 transition-transform">
                             <Icon className="w-4 h-4" />
                           </span>
                         </div>
@@ -1248,10 +1335,30 @@ function NovyxWorkspace() {
                     );
                   })}
                 </div>
+
+                {/* Concise Memberships Bar */}
+                <div className="rounded-2xl glass-surface border border-stone-300/80 dark:border-white/12 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Crown className="w-4 h-4 text-[#8C6D32] dark:text-[#D4B679] shrink-0" />
+                    <div className="text-xs text-[#575D69] dark:text-[#9CA3AF] truncate">
+                      <span className="font-semibold text-[#121417] dark:text-[#F3F2EE]">
+                        Active: {activePlan.name}
+                      </span>{' '}
+                      · Discovery · Essential · Advanced · Elite
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openSettingsAtTab('plans')}
+                    className="min-h-[36px] px-3.5 rounded-xl text-xs font-semibold bg-[#B5924C]/12 text-[#7A5D28] dark:bg-[#D4B679]/14 dark:text-[#D4B679] border border-[#B5924C]/35 dark:border-[#D4B679]/30 hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap self-start sm:self-center shrink-0"
+                  >
+                    View Plans &amp; Benefits
+                  </button>
+                </div>
               </div>
             </div>
           ) : (
-            <div className="w-full max-w-[820px] mx-auto px-3.5 sm:px-5 py-5 sm:py-7 space-y-6 sm:space-y-8">
+            <div className="w-full max-w-[860px] mx-auto px-3.5 sm:px-5 py-5 sm:py-7 space-y-6 sm:space-y-8">
               {displayedMessages.map((msg) => (
                 <ChatMessage
                   key={msg.id}
@@ -1274,7 +1381,16 @@ function NovyxWorkspace() {
 
         {/* Bottom Composer */}
         <Composer
+          mode={mode}
+          onChangeMode={setMode}
+          talkStyle={talkStyle}
+          onChangeTalkStyle={(style) => void handleChangeTalkStyle(style)}
+          webSearch={webSearch}
+          onToggleWebSearch={() => setWebSearch((prev) => !prev)}
           language={preferredLanguage}
+          onOpenLanguagePicker={() => setLanguagePickerOpen(true)}
+          autoSpeak={autoSpeak}
+          onToggleAutoSpeak={() => void handleToggleAutoSpeak()}
           onOpenSettings={() => openSettingsAtTab('talk')}
           onOpenLiveTalk={() => {
             stopAutoSpeakAudio();
@@ -1294,14 +1410,23 @@ function NovyxWorkspace() {
         onClose={() => setWorkspaceModalOpen(false)}
         workspaces={workspaces}
         onCreateWorkspace={async (data) => {
-          const created = await createWorkspaceDoc({ uid: firebaseUser.uid, ...data });
+          const token = authTokenRef.current;
+          if (!token) return;
+          const created = await createWorkspaceApi(token, data);
+          setWorkspaces((prev) => [created, ...prev]);
           setActiveWorkspaceId(created.id);
         }}
         onUpdateWorkspace={async (id, data) => {
-          await updateWorkspaceDoc(firebaseUser.uid, id, data);
+          const token = authTokenRef.current;
+          if (!token) return;
+          const updated = await updateWorkspaceApi(token, id, data);
+          setWorkspaces((prev) => prev.map((w) => (w.id === id ? updated : w)));
         }}
         onDeleteWorkspace={async (id) => {
-          await deleteWorkspaceDoc(firebaseUser.uid, id);
+          const token = authTokenRef.current;
+          if (!token) return;
+          await deleteWorkspaceApi(token, id);
+          setWorkspaces((prev) => prev.filter((w) => w.id !== id));
           if (activeWorkspaceId === id) setActiveWorkspaceId('all');
         }}
       />
@@ -1311,7 +1436,7 @@ function NovyxWorkspace() {
         initialTab={settingsTab}
         onClose={() => setSettingsModalOpen(false)}
         userAccount={userAccount}
-        userEmail={firebaseUser.email || ''}
+        userEmail={userAccount.email}
         memories={memories}
         idTokenGetter={getIdToken}
         familyCharacter={familyCharacter}
@@ -1339,9 +1464,19 @@ function NovyxWorkspace() {
             exportConversationTranscript(activeConversation.title, displayedMessages);
           }
         }}
+        onSaveProfile={async ({ displayName, email, profileBio }) => {
+          const token = authTokenRef.current;
+          if (!token) return;
+          const res = await saveProfileApi(token, { displayName, email, profileBio });
+          authTokenRef.current = res.token;
+          setAuthToken(res.token);
+          setUserAccount(res.account);
+        }}
         onUpdateSettings={async (updates) => {
-          await updateUserAccountSettings(firebaseUser.uid, updates);
-          setUserAccount((prev) => (prev ? { ...prev, ...updates } : prev));
+          const token = authTokenRef.current;
+          if (!token) return;
+          const updated = await updateSettingsApi(token, updates);
+          setUserAccount(updated);
           if (updates.themePreference) setThemePref(updates.themePreference);
           if (updates.defaultMode) setMode(updates.defaultMode);
           if (updates.webSearchDefault !== undefined) setWebSearch(updates.webSearchDefault);
@@ -1355,17 +1490,25 @@ function NovyxWorkspace() {
           }
         }}
         onCreateMemory={async (content, category) => {
-          await createMemoryDoc({ uid: firebaseUser.uid, content, category });
+          const token = authTokenRef.current;
+          if (!token) return;
+          const created = await createMemoryApi(token, { content, category });
+          setMemories((prev) => [created, ...prev]);
         }}
         onToggleMemory={async (id, enabled) => {
-          await toggleMemoryDoc(firebaseUser.uid, id, enabled);
+          const token = authTokenRef.current;
+          if (!token) return;
+          const updated = await toggleMemoryApi(token, id, enabled);
+          setMemories((prev) => prev.map((m) => (m.id === id ? updated : m)));
         }}
         onDeleteMemory={async (id) => {
-          await deleteMemoryDoc(firebaseUser.uid, id);
+          const token = authTokenRef.current;
+          if (!token) return;
+          await deleteMemoryApi(token, id);
+          setMemories((prev) => prev.filter((m) => m.id !== id));
         }}
         onSignOut={async () => {
-          setSettingsModalOpen(false);
-          await logoutUser();
+          handleSignOut();
         }}
       />
 
@@ -1380,6 +1523,7 @@ function NovyxWorkspace() {
         onChangeFamilyCharacter={(id) => void handleChangeFamilyCharacter(id)}
         voiceName={liveVoice}
         onChangeVoiceName={(voice) => void handleChangeLiveVoice(voice)}
+        userName={userAccount.displayName}
         idTokenGetter={getIdToken}
         memories={
           userAccount?.memoryEnabled !== false

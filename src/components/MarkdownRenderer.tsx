@@ -36,19 +36,19 @@ function CodeBlock({
   };
 
   return (
-    <div className="my-4 rounded-2xl border border-[#E1E3E1] dark:border-[#2B2D30] bg-[#F0F4F9] dark:bg-[#1E1F20] overflow-hidden max-w-full">
-      <div className="flex items-center justify-between px-4 py-2 border-b border-[#E1E3E1] dark:border-[#2B2D30] bg-[#E9EEF6] dark:bg-[#282A2C]">
-        <span className="text-xs font-mono text-[#444746] dark:text-[#C4C7C5] lowercase">
+    <div className="my-4 rounded-2xl border border-stone-300/80 dark:border-white/12 glass-panel overflow-hidden max-w-full">
+      <div className="flex items-center justify-between px-4 py-2 border-b border-stone-300/70 dark:border-white/10 glass-surface">
+        <span className="text-xs font-mono text-[#575D69] dark:text-[#9CA3AF] lowercase">
           {language || 'code'}
         </span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg text-xs font-medium text-[#444746] dark:text-[#C4C7C5] hover:text-[#1F1F1F] dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg text-xs font-medium text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE] transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Check className="w-3.5 h-3.5 text-[#8C6D32] dark:text-[#D4B679]" />
               <span>Copied</span>
             </>
           ) : (
@@ -66,7 +66,7 @@ function CodeBlock({
             dangerouslySetInnerHTML={{ __html: highlightedHtml }}
           />
         ) : (
-          <code className="text-[#1F1F1F] dark:text-[#E3E3E3]">{code}</code>
+          <code className="text-[#121417] dark:text-[#F3F2EE]">{code}</code>
         )}
       </pre>
     </div>
@@ -75,7 +75,7 @@ function CodeBlock({
 
 export function MarkdownRenderer({ content }: { content: string }) {
   return (
-    <div className="novyx-prose text-[#1F1F1F] dark:text-[#E3E3E3] break-words">
+    <div className="novyx-prose text-[#121417] dark:text-[#F3F2EE] break-words">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -89,7 +89,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
                 href={safeHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#0B57D0] dark:text-[#A8C7FA] underline underline-offset-2 hover:opacity-80"
+                className="text-[#8C6D32] dark:text-[#D4B679] underline underline-offset-2 hover:opacity-80"
               >
                 {children}
               </a>
@@ -100,7 +100,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
             const text = String(children).replace(/\n$/, '');
             const isBlock = Boolean(match) || text.includes('\n');
 
-            if (match?.[1] === 'novyx-visual') {
+            if (match?.[1] === 'harnex-visual' || match?.[1] === 'novyx-visual') {
               return <VisualExplanationCard rawJson={text} />;
             }
 
@@ -111,7 +111,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
             return (
               <code
                 {...props}
-                className="px-1.5 py-0.5 rounded-md bg-[#E9EEF6] dark:bg-[#282A2C] text-[#1F1F1F] dark:text-[#E3E3E3] font-mono text-[0.85em]"
+                className="px-1.5 py-0.5 rounded-md bg-[#B5924C]/10 dark:bg-[#D4B679]/12 border border-[#B5924C]/25 dark:border-[#D4B679]/20 text-[#7A5D28] dark:text-[#E5D2A7] font-mono text-[0.85em]"
               >
                 {children}
               </code>
@@ -122,7 +122,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
           },
           table({ children }) {
             return (
-              <div className="my-4 overflow-x-auto rounded-2xl border border-[#E1E3E1] dark:border-[#2B2D30] max-w-full">
+              <div className="my-4 overflow-x-auto rounded-2xl border border-stone-300/80 dark:border-white/12 glass-surface max-w-full">
                 <table className="w-full">{children}</table>
               </div>
             );

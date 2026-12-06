@@ -58,25 +58,25 @@ export function WorkspaceModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4 bg-black/50 backdrop-blur-[1px]">
-      <div className="w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border border-[#E2E8F0] dark:border-[#253238] bg-white dark:bg-[#131B1F] overflow-hidden max-h-[90dvh] flex flex-col pb-[env(safe-area-inset-bottom)]">
-        <div className="flex items-center justify-between px-5 sm:px-6 h-14 border-b border-[#E2E8F0] dark:border-[#253238] shrink-0">
-          <h2 className="font-display text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4 bg-black/65 backdrop-blur-md">
+      <div className="w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border border-stone-300/80 dark:border-white/12 glass-panel overflow-hidden max-h-[90dvh] flex flex-col pb-[env(safe-area-inset-bottom)]">
+        <div className="flex items-center justify-between px-5 sm:px-6 h-14 border-b border-stone-300/70 dark:border-white/10 glass-surface shrink-0">
+          <h2 className="font-display text-base font-semibold text-[#121417] dark:text-[#F3F2EE]">
             Family &amp; Project Folders
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#64748B] hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE] hover:bg-stone-200/60 dark:hover:bg-white/10 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
-          <form onSubmit={handleSubmit} className="space-y-3.5 pb-5 border-b border-[#E2E8F0] dark:border-[#253238]">
-            <div className="text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
+          <form onSubmit={handleSubmit} className="space-y-3.5 pb-5 border-b border-stone-300/70 dark:border-white/10">
+            <div className="text-xs font-semibold text-[#575D69] dark:text-[#9CA3AF]">
               {editingId ? 'Edit Folder' : 'Create New Folder'}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -87,7 +87,7 @@ export function WorkspaceModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Folder name (e.g., Family Budget, School Study)"
-                className="min-h-[44px] px-3.5 rounded-2xl text-sm bg-[#F8FAFC] dark:bg-[#0B1114] border border-[#E2E8F0] dark:border-[#253238] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
+                className="min-h-[44px] px-3.5 rounded-2xl text-sm glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] placeholder:text-[#787F8C] dark:placeholder:text-[#717886] focus:outline-none focus:border-[#8C6D32] dark:focus:border-[#D4B679]"
               />
               <input
                 type="text"
@@ -95,7 +95,7 @@ export function WorkspaceModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Short description (optional)"
-                className="min-h-[44px] px-3.5 rounded-2xl text-sm bg-[#F8FAFC] dark:bg-[#0B1114] border border-[#E2E8F0] dark:border-[#253238] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF]"
+                className="min-h-[44px] px-3.5 rounded-2xl text-sm glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] placeholder:text-[#787F8C] dark:placeholder:text-[#717886] focus:outline-none focus:border-[#8C6D32] dark:focus:border-[#D4B679]"
               />
             </div>
             <textarea
@@ -104,14 +104,14 @@ export function WorkspaceModal({
               value={systemContext}
               onChange={(e) => setSystemContext(e.target.value)}
               placeholder="Helpful instructions or context applied to all chats in this folder..."
-              className="w-full p-3.5 rounded-2xl text-sm bg-[#F8FAFC] dark:bg-[#0B1114] border border-[#E2E8F0] dark:border-[#253238] text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none focus:border-[#0F766E] dark:focus:border-[#2DD4BF] resize-y"
+              className="w-full p-3.5 rounded-2xl text-sm glass-surface border border-stone-300/80 dark:border-white/12 text-[#121417] dark:text-[#F3F2EE] placeholder:text-[#787F8C] dark:placeholder:text-[#717886] focus:outline-none focus:border-[#8C6D32] dark:focus:border-[#D4B679] resize-y"
             />
             <div className="flex items-center justify-end gap-2">
               {editingId && (
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="min-h-[40px] px-4 text-xs font-medium rounded-xl border border-[#CBD5E1] dark:border-[#334155] text-[#475569] dark:text-[#CBD5E1] cursor-pointer"
+                  className="min-h-[40px] px-4 text-xs font-medium rounded-xl border border-stone-300/80 dark:border-white/12 glass-surface text-[#575D69] dark:text-[#9CA3AF] cursor-pointer"
                 >
                   Cancel Edit
                 </button>
@@ -119,7 +119,7 @@ export function WorkspaceModal({
               <button
                 type="submit"
                 disabled={saving || !name.trim()}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-5 text-xs font-semibold rounded-xl bg-[#0F766E] hover:bg-[#115E59] dark:bg-[#2DD4BF] dark:text-[#042F2E] disabled:opacity-50 text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-5 text-xs font-semibold rounded-xl gloss-button disabled:opacity-50 text-white cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{editingId ? 'Save Changes' : 'Create Folder'}</span>
@@ -128,30 +128,30 @@ export function WorkspaceModal({
           </form>
 
           <div className="space-y-2.5">
-            <div className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+            <div className="text-xs font-semibold text-[#575D69] dark:text-[#9CA3AF]">
               Your Folders ({workspaces.length})
             </div>
             {workspaces.length === 0 ? (
-              <p className="text-sm text-[#64748B] dark:text-[#94A3B8] py-4">
+              <p className="text-sm text-[#575D69] dark:text-[#9CA3AF] py-4">
                 No custom folders yet. Create one above to keep family, school, or business chats neatly organized.
               </p>
             ) : (
               workspaces.map((ws) => (
                 <div
                   key={ws.id}
-                  className="flex items-start justify-between gap-4 p-4 rounded-2xl border border-[#E2E8F0] dark:border-[#253238] bg-[#F8FAFC] dark:bg-[#0B1114]"
+                  className="flex items-start justify-between gap-4 p-4 rounded-2xl border border-stone-300/80 dark:border-white/12 glass-surface"
                 >
                   <div className="min-w-0 space-y-1">
-                    <div className="text-sm font-semibold text-[#0F172A] dark:text-[#F1F5F9] truncate">
+                    <div className="text-sm font-semibold text-[#121417] dark:text-[#F3F2EE] truncate">
                       {ws.name}
                     </div>
                     {ws.description && (
-                      <div className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      <div className="text-xs text-[#575D69] dark:text-[#9CA3AF]">
                         {ws.description}
                       </div>
                     )}
                     {ws.systemContext && (
-                      <div className="text-xs text-[#475569] dark:text-[#CBD5E1] line-clamp-2 pt-1">
+                      <div className="text-xs text-[#575D69] dark:text-[#9CA3AF] line-clamp-2 pt-1">
                         {ws.systemContext}
                       </div>
                     )}
@@ -162,7 +162,7 @@ export function WorkspaceModal({
                       onClick={() => startEdit(ws)}
                       title="Edit folder"
                       aria-label="Edit folder"
-                      className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-[#64748B] hover:text-[#0F172A] dark:hover:text-white cursor-pointer"
+                      className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:text-[#121417] dark:hover:text-[#F3F2EE] cursor-pointer"
                     >
                       <Pencil className="w-4 h-4" />
                     </button>
@@ -171,7 +171,7 @@ export function WorkspaceModal({
                       onClick={() => void onDeleteWorkspace(ws.id)}
                       title="Delete folder"
                       aria-label="Delete folder"
-                      className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-[#64748B] hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                      className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl text-[#575D69] dark:text-[#9CA3AF] hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

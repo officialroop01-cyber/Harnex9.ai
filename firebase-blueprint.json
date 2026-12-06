@@ -15,6 +15,13 @@
           "type": "string",
           "maxLength": 120
         },
+        "profileBio": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "profileCompleted": {
+          "type": "boolean"
+        },
         "photoURL": {
           "type": "string",
           "maxLength": 1000
@@ -46,7 +53,7 @@
         },
         "familyCharacter": {
           "type": "string",
-          "enum": ["none", "mama", "mami", "papa", "mumma", "nana", "nani", "dada", "dadi", "big_brother", "big_sister"]
+          "enum": ["none", "papa", "mumma", "big_brother", "big_sister"]
         },
         "liveVoice": {
           "type": "string",
@@ -75,11 +82,11 @@
           "format": "date-time"
         }
       },
-      "required": ["uid", "themePreference", "defaultMode", "memoryEnabled", "createdAt", "updatedAt"]
+      "required": ["uid", "themePreference", "defaultMode", "memoryEnabled", "profileCompleted", "createdAt", "updatedAt"]
     },
     "UserPrivateProfile": {
       "title": "UserPrivateProfile",
-      "description": "Isolated PII profile storing user email.",
+      "description": "Isolated PII profile storing verified user mobile number.",
       "type": "object",
       "properties": {
         "uid": {
@@ -88,10 +95,11 @@
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
-        "email": {
+        "phoneNumber": {
           "type": "string",
-          "format": "email",
-          "maxLength": 320
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^\\+[1-9][0-9]{6,19}$"
         },
         "createdAt": {
           "type": "string",
@@ -102,7 +110,7 @@
           "format": "date-time"
         }
       },
-      "required": ["uid", "email", "createdAt", "updatedAt"]
+      "required": ["uid", "phoneNumber", "createdAt", "updatedAt"]
     },
     "Workspace": {
       "title": "Workspace",

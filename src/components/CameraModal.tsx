@@ -150,7 +150,7 @@ export function CameraModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#0E0E10] text-white h-[100dvh]">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#0A0B0E] text-[#F3F2EE] h-[100dvh]">
       <input
         ref={nativeCaptureRef}
         type="file"
@@ -164,11 +164,11 @@ export function CameraModal({
       />
 
       {/* Top Bar */}
-      <header className="flex items-center justify-between px-4 sm:px-6 h-14 shrink-0 bg-black/40 backdrop-blur-sm border-b border-white/10">
+      <header className="flex items-center justify-between px-4 sm:px-6 h-14 shrink-0 bg-[#12141A]/80 backdrop-blur-md border-b border-white/10">
         <div className="flex items-center gap-2.5">
-          <Camera className="w-5 h-5 text-[#2DD4BF]" />
+          <Camera className="w-5 h-5 text-[#D4B679]" />
           <span className="text-sm sm:text-base font-semibold">
-            {captured ? 'Review Photo' : 'NOVYX Camera'}
+            {captured ? 'Review Photo' : 'Harnex9 Camera'}
           </span>
         </div>
         <button
@@ -182,10 +182,10 @@ export function CameraModal({
       </header>
 
       {/* Main Viewfinder or Captured Photo */}
-      <div className="flex-1 relative flex items-center justify-center overflow-hidden p-3 sm:p-6">
+      <div className="flex-1 relative flex items-center justify-center overflow-hidden p-3 sm:p-6 adaptive-ambient-bg">
         {captured ? (
           <div className="w-full max-w-[760px] h-full flex flex-col items-center justify-center gap-4">
-            <div className="relative flex-1 min-h-0 w-full flex items-center justify-center rounded-3xl overflow-hidden bg-black border border-white/10">
+            <div className="relative flex-1 min-h-0 w-full flex items-center justify-center rounded-3xl overflow-hidden bg-black/80 border border-white/12 shadow-[0_18px_40px_rgba(0,0,0,0.6)]">
               <img
                 src={captured.previewUrl}
                 alt="Captured preview"
@@ -207,18 +207,18 @@ export function CameraModal({
                   }
                 }}
                 placeholder="Ask anything about this photo (or tap Attach to type/speak later)..."
-                className="flex-1 min-h-[46px] px-4 rounded-2xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-[#2DD4BF]"
+                className="flex-1 min-h-[46px] px-4 rounded-2xl bg-white/[0.06] backdrop-blur-md border border-white/15 text-sm text-[#F3F2EE] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#D4B679]"
               />
             </div>
           </div>
         ) : cameraError ? (
-          <div className="max-w-md w-full rounded-3xl bg-[#131B1F] border border-white/10 p-6 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#133A38] text-[#2DD4BF] flex items-center justify-center mx-auto">
+          <div className="max-w-md w-full rounded-3xl bg-[#15171F]/90 backdrop-blur-xl border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_20px_50px_rgba(0,0,0,0.6)] p-6 text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-[#D4B679]/14 border border-[#D4B679]/25 text-[#D4B679] flex items-center justify-center mx-auto">
               <Camera className="w-7 h-7" />
             </div>
             <div className="space-y-1.5">
               <h3 className="text-base font-semibold">Camera Access Needed</h3>
-              <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#9CA3AF] leading-relaxed">
                 {cameraError}
               </p>
             </div>
@@ -226,7 +226,7 @@ export function CameraModal({
               <button
                 type="button"
                 onClick={() => nativeCaptureRef.current?.click()}
-                className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#2DD4BF] text-[#042F2E] text-xs font-semibold hover:bg-[#5EEAD4] transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl gloss-button text-white text-xs font-semibold transition-all cursor-pointer"
               >
                 <Camera className="w-4 h-4" />
                 <span>Device Camera</span>
@@ -237,7 +237,7 @@ export function CameraModal({
                   onClose();
                   onOpenGallery();
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-white/10 text-white text-xs font-semibold hover:bg-white/15 transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-white/10 border border-white/15 text-[#F3F2EE] text-xs font-semibold hover:bg-white/15 transition-colors cursor-pointer"
               >
                 <ImageIcon className="w-4 h-4" />
                 <span>Photo Gallery</span>
@@ -245,10 +245,10 @@ export function CameraModal({
             </div>
           </div>
         ) : (
-          <div className="relative w-full max-w-[820px] h-full flex items-center justify-center rounded-3xl overflow-hidden bg-black border border-white/10">
+          <div className="relative w-full max-w-[820px] h-full flex items-center justify-center rounded-3xl overflow-hidden bg-black/80 border border-white/12 shadow-[0_18px_40px_rgba(0,0,0,0.6)]">
             {!streamReady && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-white/70">
-                <Loader2 className="w-7 h-7 animate-spin text-[#2DD4BF]" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-[#9CA3AF]">
+                <Loader2 className="w-7 h-7 animate-spin text-[#D4B679]" />
                 <span>Starting camera...</span>
               </div>
             )}
@@ -264,7 +264,7 @@ export function CameraModal({
       </div>
 
       {/* Bottom Controls */}
-      <footer className="px-4 sm:px-6 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-black/50 backdrop-blur-sm border-t border-white/10 shrink-0">
+      <footer className="px-4 sm:px-6 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-[#12141A]/80 backdrop-blur-md border-t border-white/10 shrink-0">
         {captured ? (
           <div className="max-w-[760px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
             <button
@@ -273,7 +273,7 @@ export function CameraModal({
                 setCaptured(null);
                 setQuestion('');
               }}
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium text-white transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-white/10 border border-white/15 hover:bg-white/15 text-sm font-medium text-white transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Retake</span>
@@ -286,7 +286,7 @@ export function CameraModal({
                   onAttachPhoto(captured);
                   onClose();
                 }}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl border border-white/25 hover:bg-white/10 text-sm font-medium text-white transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl border border-white/20 hover:bg-white/10 text-sm font-medium text-white transition-colors cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 <span>Attach</span>
@@ -300,10 +300,10 @@ export function CameraModal({
                   );
                   onClose();
                 }}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl bg-[#2DD4BF] hover:bg-[#5EEAD4] text-[#042F2E] text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-xl gloss-button text-white text-sm font-semibold transition-all cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                <span>Ask NOVYX</span>
+                <span>Ask Harnex9</span>
               </button>
             </div>
           </div>
@@ -328,7 +328,7 @@ export function CameraModal({
               onClick={() => void handleCaptureFrame()}
               disabled={!streamReady || isProcessing}
               aria-label="Take photo"
-              className="inline-flex items-center justify-center w-18 h-18 rounded-full border-4 border-white bg-white/15 hover:bg-white/25 disabled:opacity-40 transition-all cursor-pointer p-1.5"
+              className="inline-flex items-center justify-center w-18 h-18 rounded-full border-4 border-[#D4B679]/85 bg-[#D4B679]/15 hover:bg-[#D4B679]/25 disabled:opacity-40 transition-all cursor-pointer p-1.5"
             >
               <span className="w-full h-full rounded-full bg-white block" />
             </button>

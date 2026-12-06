@@ -14,14 +14,14 @@ export function NovyxMark({
       viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={`${className} ${spinning ? 'animate-spin [animation-duration:2.8s]' : ''}`}
+      className={`${className} ${spinning ? 'animate-spin [animation-duration:3.2s]' : ''}`}
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id={gradId} x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4285F4" />
-          <stop offset="52%" stopColor="#9B72CB" />
-          <stop offset="100%" stopColor="#D96570" />
+        <linearGradient id={gradId} x1="3" y1="3" x2="29" y2="29" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#E6D2A6" />
+          <stop offset="52%" stopColor="#C49F59" />
+          <stop offset="100%" stopColor="#8A6C33" />
         </linearGradient>
       </defs>
       <path

@@ -80,7 +80,7 @@ export const PLAN_CATALOG: PlanDefinition[] = [
       'Learning and educational assistance in any language',
       'Writing, translation (Punjabi, Hindi, English & more)',
       'Basic research assistance & personal planning',
-      'All 6 Digital Family Characters in Talk Live',
+      'All 4 Digital Family Characters (Papa, Mumma, Big Brother & Big Sister)',
       'Saved conversation history & family-friendly UI',
     ],
   },
@@ -184,7 +184,7 @@ export const ECOSYSTEM_PROGRAMS = [
     id: 'families',
     title: 'For Families',
     subtitle: 'Multiple family profiles under one plan',
-    detail: 'Easy-to-use shared household intelligence with Mama, Mami, Papa, Mumma, Nana, Nani, Dada, Dadi, Big Brother & Big Sister.',
+    detail: 'Easy-to-use shared household intelligence with Papa Ji, Mumma Ji, Big Brother & Big Sister.',
   },
   {
     id: 'business',

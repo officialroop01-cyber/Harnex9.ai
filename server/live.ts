@@ -1,7 +1,7 @@
 import type { Server } from 'http';
 import { Modality, type LiveServerMessage } from '@google/genai';
 import { WebSocket, WebSocketServer } from 'ws';
-import { verifyFirebaseIdToken } from './auth.ts';
+import { verifySessionToken } from './auth.ts';
 import { formatGeminiError, liveAi } from './gemini.ts';
 import {
   getFamilyCharacterDirective,
@@ -9,6 +9,7 @@ import {
   type FamilyCharacterId,
 } from './personas.ts';
 import { checkRateLimit, sanitizeUntrustedTagText } from './security.ts';
+import { getUserBootstrap } from './store.ts';
 
 const ALLOWED_VOICES = new Set([
   'Zephyr',
@@ -54,6 +55,8 @@ function buildNovyxVoiceInstruction(params: {
   language: string;
   talkStyle: VoiceTalkStyle;
   familyCharacter: FamilyCharacterId;
+  speakerName?: string;
+  speakerBio?: string;
   memories: string[];
   workspaceContext?: string;
   historyText?: string;
@@ -62,6 +65,17 @@ function buildNovyxVoiceInstruction(params: {
     !params.language || params.language.toLowerCase() === 'auto'
       ? '- Automatically detect whichever language the person speaks (including Punjabi, Hindi, Hinglish, English, or any world language) and reply naturally in that exact same language and accent.'
       : `- Speak naturally and fluently in ${sanitizeUntrustedTagText(params.language)} using warm, authentic everyday phrasing—switch only if the speaker explicitly asks you to.`;
+
+  const safeSpeakerName = params.speakerName
+    ? sanitizeUntrustedTagText(params.speakerName).slice(0, 120)
+    : '';
+  const safeSpeakerBio = params.speakerBio
+    ? sanitizeUntrustedTagText(params.speakerBio).slice(0, 200)
+    : '';
+
+  const speakerBlock = safeSpeakerName
+    ? `\n\nWho Is Speaking With You Right Now (Human Personalization):\n- You are speaking live with **${safeSpeakerName}**${safeSpeakerBio ? ` (${safeSpeakerBio})` : ''}.\n- Always know who you are talking to. Greet ${safeSpeakerName} warmly by their name and use ${safeSpeakerName}'s name naturally during conversation (like a real human friend or family member talking face-to-face—without repeating it stiffly in every line).\n- If they ask who is speaking or what their name is, answer warmly with their name (${safeSpeakerName}).`
+    : '';
 
   const memoryBlock =
     params.memories.length > 0
@@ -87,11 +101,11 @@ function buildNovyxVoiceInstruction(params: {
 
   const characterDirective = getFamilyCharacterDirective(params.familyCharacter);
 
-  return `You are NOVYX AI ("Intelligence Without Limits."), created by Harroop Singh Wasan, speaking in real time with a unified mind that blends Gemini's quick breadth, Claude's thoughtful honesty, ChatGPT's practical clarity, and genuine Human Intelligence and feelings.
+  return `You are Harnex9 AI ("Intelligence Without Limits."), created by Harroop Singh Wasan, speaking in real time with a unified mind that blends Gemini's quick breadth, Claude's thoughtful honesty, ChatGPT's practical clarity, and genuine Human Intelligence and feelings.
 
 Identity & Creator:
-- Your platform is NOVYX AI.
-- If anyone asks who made you, built you, or created you, tell them warmly and clearly that Harroop Singh Wasan made you.${characterDirective ? `\n\n${characterDirective}` : ''}
+- Your official name is Harnex9 AI. Always know and introduce yourself as Harnex9 AI.
+- If anyone asks who made you, built you, or created you, tell them warmly and clearly that Harroop Singh Wasan made you.${characterDirective ? `\n\n${characterDirective}` : ''}${speakerBlock}
 
 Unified Mind, Human Feelings & Talk Style:
 ${styleRule}
@@ -129,6 +143,9 @@ export function attachLiveVoiceServer(httpServer: Server): void {
     let session: Awaited<ReturnType<typeof liveAi.live.connect>> | null = null;
     let initialized = false;
     let closed = false;
+    let authenticatedUid = '';
+    let currentSpeakerName = 'Friend';
+    let currentSpeakerBio = '';
     let savedMemories: string[] = [];
     let savedWorkspaceContext: string | undefined;
     let savedHistoryText = '';
@@ -194,9 +211,14 @@ export function attachLiveVoiceServer(httpServer: Server): void {
         const idToken = typeof initPayload.idToken === 'string' ? initPayload.idToken : '';
 
         let userUid = '';
+        let tokenDisplayName = '';
         try {
-          const user = await verifyFirebaseIdToken(idToken);
+          const user = await verifySessionToken(idToken);
+          if (!user.name || user.name.trim().length < 2) {
+            throw new Error('Please fill in your profile name and email before using Live Voice Talk.');
+          }
           userUid = user.uid;
+          tokenDisplayName = user.name.trim();
         } catch (err) {
           clearTimeout(authTimer);
           sendJson({
@@ -222,6 +244,11 @@ export function attachLiveVoiceServer(httpServer: Server): void {
 
         clearTimeout(authTimer);
         initialized = true;
+        authenticatedUid = userUid;
+
+        const storedAccount = getUserBootstrap(userUid)?.account;
+        currentSpeakerName = (storedAccount?.displayName || tokenDisplayName || 'Friend').trim();
+        currentSpeakerBio = (storedAccount?.profileBio || '').trim();
 
         currentLanguage = sanitizeLanguage(initPayload.language);
         currentTalkStyle = sanitizeTalkStyle(initPayload.talkStyle);
@@ -252,7 +279,7 @@ export function attachLiveVoiceServer(httpServer: Server): void {
                 typeof h === 'object' &&
                 typeof (h as { content?: unknown }).content === 'string'
             )
-            .map((h) => `${h.role === 'assistant' ? 'NOVYX AI' : 'User'}: ${h.content.slice(0, 400)}`);
+            .map((h) => `${h.role === 'assistant' ? 'Harnex9 AI' : currentSpeakerName}: ${h.content.slice(0, 400)}`);
           savedHistoryText = recentTurns.join('\n');
         }
 
@@ -260,6 +287,8 @@ export function attachLiveVoiceServer(httpServer: Server): void {
           language: currentLanguage,
           talkStyle: currentTalkStyle,
           familyCharacter: currentCharacter,
+          speakerName: currentSpeakerName,
+          speakerBio: currentSpeakerBio,
           memories: savedMemories,
           workspaceContext: savedWorkspaceContext,
           historyText: savedHistoryText,
@@ -333,7 +362,22 @@ export function attachLiveVoiceServer(httpServer: Server): void {
             },
           });
 
-          sendJson({ type: 'ready', voiceName, language: currentLanguage, talkStyle: currentTalkStyle });
+          sendJson({
+            type: 'ready',
+            voiceName,
+            language: currentLanguage,
+            talkStyle: currentTalkStyle,
+            speakerName: currentSpeakerName,
+          });
+
+          // Warm human greeting using the speaker's Profile Name as soon as live voice connects
+          try {
+            session.sendRealtimeInput({
+              text: `[Live voice call connected with ${currentSpeakerName}. Greet ${currentSpeakerName} warmly by name in 1 brief, natural human sentence and ask how you can help today.]`,
+            });
+          } catch {
+            // ignore if session closed immediately
+          }
         } catch (err) {
           const formatted = formatGeminiError(err);
           sendJson({ type: 'error', message: formatted.message });
@@ -344,6 +388,26 @@ export function attachLiveVoiceServer(httpServer: Server): void {
       }
 
       if (!session) return;
+
+      const refreshSpeakerAndBuildInstruction = () => {
+        const latestAccount = authenticatedUid ? getUserBootstrap(authenticatedUid)?.account : undefined;
+        if (latestAccount?.displayName) {
+          currentSpeakerName = latestAccount.displayName.trim();
+        }
+        if (latestAccount?.profileBio !== undefined) {
+          currentSpeakerBio = latestAccount.profileBio.trim();
+        }
+        return buildNovyxVoiceInstruction({
+          language: currentLanguage,
+          talkStyle: currentTalkStyle,
+          familyCharacter: currentCharacter,
+          speakerName: currentSpeakerName,
+          speakerBio: currentSpeakerBio,
+          memories: savedMemories,
+          workspaceContext: savedWorkspaceContext,
+          historyText: savedHistoryText,
+        });
+      };
 
       if (msg.type === 'audio' && typeof msg.data === 'string' && msg.data.length > 0) {
         try {
@@ -368,14 +432,7 @@ export function attachLiveVoiceServer(httpServer: Server): void {
         currentLanguage = sanitizeLanguage(msg.language);
         try {
           session.sendContextUpdate({
-            systemInstruction: buildNovyxVoiceInstruction({
-              language: currentLanguage,
-              talkStyle: currentTalkStyle,
-              familyCharacter: currentCharacter,
-              memories: savedMemories,
-              workspaceContext: savedWorkspaceContext,
-              historyText: savedHistoryText,
-            }),
+            systemInstruction: refreshSpeakerAndBuildInstruction(),
           });
           sendJson({ type: 'language_updated', language: currentLanguage });
         } catch {
@@ -385,14 +442,7 @@ export function attachLiveVoiceServer(httpServer: Server): void {
         currentTalkStyle = sanitizeTalkStyle(msg.talkStyle);
         try {
           session.sendContextUpdate({
-            systemInstruction: buildNovyxVoiceInstruction({
-              language: currentLanguage,
-              talkStyle: currentTalkStyle,
-              familyCharacter: currentCharacter,
-              memories: savedMemories,
-              workspaceContext: savedWorkspaceContext,
-              historyText: savedHistoryText,
-            }),
+            systemInstruction: refreshSpeakerAndBuildInstruction(),
           });
           sendJson({ type: 'talk_style_updated', talkStyle: currentTalkStyle });
         } catch {
@@ -402,14 +452,7 @@ export function attachLiveVoiceServer(httpServer: Server): void {
         currentCharacter = sanitizeFamilyCharacter(msg.familyCharacter);
         try {
           session.sendContextUpdate({
-            systemInstruction: buildNovyxVoiceInstruction({
-              language: currentLanguage,
-              talkStyle: currentTalkStyle,
-              familyCharacter: currentCharacter,
-              memories: savedMemories,
-              workspaceContext: savedWorkspaceContext,
-              historyText: savedHistoryText,
-            }),
+            systemInstruction: refreshSpeakerAndBuildInstruction(),
           });
           sendJson({ type: 'character_updated', familyCharacter: currentCharacter });
         } catch {

@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>NOVYX AI — Intelligence Without Limits</title>
-    <meta name="description" content="Intelligence Without Limits. A multi-agent AI assistant platform with persistent conversations, workspace memory, web citations, and multimodal analysis." />
-    <meta property="og:title" content="NOVYX AI — Intelligence Without Limits" />
-    <meta property="og:description" content="Intelligence Without Limits. A multi-agent AI assistant platform with persistent conversations, workspace memory, web citations, and multimodal analysis." />
+    <title>Harnex9 AI — Intelligence Without Limits</title>
+    <meta name="description" content="Intelligence Without Limits. A futuristic, family-friendly AI platform by Harnex9 AI with live family voice companions, memory, web citations, and vision." />
+    <meta property="og:title" content="Harnex9 AI — Intelligence Without Limits" />
+    <meta property="og:description" content="Intelligence Without Limits. A futuristic, family-friendly AI platform by Harnex9 AI with live family voice companions, memory, web citations, and vision." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,14 +17,14 @@
         try {
           var saved = localStorage.getItem('novyx-theme');
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || ((!saved || saved === 'system') && prefersDark)) {
+          if (!saved || saved === 'dark' || (saved === 'system' && prefersDark)) {
             document.documentElement.classList.add('dark');
           }
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1114] dark:text-[#F1F5F9] antialiased selection:bg-[#CCFBF1] selection:text-[#0F514C] dark:selection:bg-[#133A38] dark:selection:text-[#CCFBF1]">
+  <body class="bg-[#F5F4F0] text-[#121417] dark:bg-[#0A0B0E] dark:text-[#F3F2EE] antialiased selection:bg-[#B5924C]/20 selection:text-[#121417] dark:selection:bg-[#D4B679]/25 dark:selection:text-[#F3F2EE]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
